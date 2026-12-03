@@ -1329,7 +1329,6 @@ hr.rule{border:0;border-top:1px solid var(--line);margin:24px 0}
   <main id="sc-today" class="screen on"></main>
   <main id="sc-start" class="screen"></main>
   <main id="sc-habits" class="screen"></main>
-  <main id="sc-card" class="screen"></main>
   <main id="sc-progress" class="screen"></main>
   <main id="sc-guide" class="screen"></main>
   <main id="sc-selftest" class="screen"></main>
@@ -3645,10 +3644,10 @@ function applyTheme(){
 var TABS=[{id:"today",label:"Today",fa:"امروز",icon:"today"},
   {id:"start",label:"Start",fa:"شروع",icon:"sunrise"},
   {id:"habits",label:"Habits",fa:"عادت‌ها",icon:"habits"},
-  {id:"card",label:"Scorecard",fa:"کارنامه",icon:"card"},{id:"progress",label:"Progress",fa:"پیشرفت",icon:"progress"},
+  {id:"progress",label:"Progress",fa:"پیشرفت",icon:"progress"},
+  {id:"nine",label:"Nine",fa:"نُه عادت",icon:"mountain"},
   {id:"guide",label:"Guide",fa:"راهنما",icon:"guide"},
   {id:"selftest",label:"Self-tests",fa:"خودسنجی",icon:"ruler"},
-  {id:"nine",label:"Nine",fa:"نُه عادت",icon:"mountain"},
   {id:"settings",label:"Settings",fa:"تنظیمات",icon:"gear"}];
 var view="today";
 function renderTabs(){
@@ -4340,7 +4339,7 @@ function renderHabits(){
   }
   var arch=S.habits.filter(function(x){ return x.archived; });
   if(arch.length) h+='<div class="sec"><h2>'+T("Retired","بازنشسته")+'</h2></div>'+arch.map(miniCard).join("");
-  setHTML($("#sc-habits"),h);
+  setHTML($("#sc-habits"), h + scorecardHTML());
 }
 function miniCard(x){
   var isBreak=x.kind==="break", open=detailsOpen(x);
@@ -5101,14 +5100,17 @@ function syncScorecard(){
   });
 }
 var RATE_CYCLE=[null,"+","=","-"];
-function renderCard(){
+/* The second half of the Habits tab. It answers a wider question than the
+   habit list above it — not "what did I decide to build" but "what does the
+   day actually contain" — so it keeps its own heading and its own rhythm. */
+function scorecardHTML(){
   syncScorecard();
   var plus=0,minus=0,neut=0;
   S.scorecard.forEach(function(r){ if(r.rating==="+")plus++; else if(r.rating==="-")minus++; else if(r.rating==="=")neut++; });
-  var h='<div class="mast"><p class="eyebrow">'+T("Tactic 1.1","تاکتیک ۱٫۱")+'</p>'
-    + T('<h1>Habits <span class="g">Scorecard</span></h1>','<h1><span class="g">کارنامهٔ</span> عادت‌ها</h1>')
+  var h='<hr class="rule"><div class="sec"><h2>'+T("The day&rsquo;s scorecard","کارنامهٔ روز")+"</h2>"
+    + '<span class="note">'+T("Tactic 1.1","تاکتیک ۱٫۱")+"</span></div>"
     + tip(2,'<p class="sub">'+T("You cannot change a habit you have not noticed. Drag the rows into the order your day actually runs, then judge nothing until it is all down.",
-        "عادتی را که ندیده‌ای نمی‌توانی عوض کنی. سطرها را بکش و به همان ترتیبی بچین که روزت واقعاً می‌گذرد، و تا همه‌اش پایین نیامده، قضاوت نکن.")+"</p>")+"</div>"
+        "عادتی را که ندیده‌ای نمی‌توانی عوض کنی. سطرها را بکش و به همان ترتیبی بچین که روزت واقعاً می‌گذرد، و تا همه‌اش پایین نیامده، قضاوت نکن.")+"</p>")
     + '<div class="sc-add"><input id="scNew" placeholder="'+esc(T("Wake up","بیدار شدن"))+'" aria-label="'+esc(T("Add a row","افزودن سطر"))+'">'
     + '<button class="btn primary" data-scadd="1" aria-label="'+esc(T("Add","افزودن"))+'">'+ic("plus")+"</button></div>";
   if(S.scorecard.length){
@@ -5146,7 +5148,7 @@ function renderCard(){
       + "<p>"+T("Write every habit in your day, from waking up onward. Tap each box to cycle <strong>+</strong> good, <strong>=</strong> neutral, <strong>&minus;</strong> bad. Your habits appear here automatically.",
           "هر عادتِ روزت را بنویس، از لحظهٔ بیدار شدن به بعد. هر جعبه را بزن تا بچرخد: <strong>+</strong> خوب، <strong>=</strong> خنثی، <strong>&minus;</strong> بد. عادت‌های خودت خودبه‌خود اینجا ظاهر می‌شوند.")+"</p></div>";
   }
-  setHTML($("#sc-card"),h);
+  return h;
 }
 
 /* drag to reorder */
@@ -6176,7 +6178,6 @@ function renderAll(){
   if(view==="today") renderToday();
   else if(view==="start") renderStart();
   else if(view==="habits") renderHabits();
-  else if(view==="card") renderCard();
   else if(view==="progress") renderProgress();
   else if(view==="guide") renderGuide();
   else if(view==="selftest") renderSelfTest();
