@@ -138,6 +138,157 @@ button,input,textarea,select{font:inherit;color:inherit}
 .sc-ic svg.lu,.tac-ic svg.lu,.loop-s svg.lu{stroke-width:1.85}
 #defs{position:absolute;width:0;height:0;overflow:hidden}
 
+/* ── find your fit ── */
+:root{--wash-fit:color-mix(in srgb,var(--teal) 20%,transparent)}
+.fit-mapcard{text-align:center}
+.fit-road{width:100%;max-width:320px;height:auto}
+.fit-legend{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
+.fit-legend span{flex:1;font-size:10.5px;color:var(--muted);text-align:center}
+.fit-legend b{display:block;font-family:var(--f-mono);font-size:10px;color:var(--teal)}
+.fit-bar{margin:4px 0 18px}
+.fit-bar .t{display:flex;justify-content:space-between;align-items:baseline;gap:9px;margin-bottom:7px}
+.fit-bar b{font-size:13.5px;color:var(--ink)}
+.fit-bar span{font-size:11px;color:var(--muted)}
+.fit-bar .rail{height:7px;border-radius:999px;background:var(--grid-empty);overflow:hidden}
+.fit-bar .rail i{display:block;height:100%;background:var(--grad-primary);transition:width .25s ease}
+.fit-q{display:flex;gap:12px;align-items:center;margin:6px 0 18px;min-height:56px}
+.fit-q .qic{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:17px;
+  background:var(--tg,var(--grad-primary));color:#fff}
+.fit-q .qic svg{width:25px;height:25px}
+.fit-q h2{margin:0;font-size:19px;line-height:1.45;font-weight:700;color:var(--ink)}
+.fit-q.mirror .qic{background:var(--surface-2);color:var(--teal)}
+/* the pad: one tap sets both numbers, so the cell tint has to say which way
+   is more without a word of explanation */
+.fit-pad{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:8px;
+  max-width:340px;margin:0 auto}
+.fit-pad .ax{display:flex;font-size:10.5px;color:var(--muted);line-height:1.3}
+.fit-pad .ax.y{flex-direction:column;justify-content:space-between;align-items:flex-end;
+  text-align:end;max-width:56px;padding-block:2px}
+.fit-pad .ax.x{grid-column:2;width:100%;justify-content:space-between;padding-top:2px}
+.fit-pad .ax span{white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:5px;
+  aspect-ratio:1;min-width:240px;min-height:240px}
+.pcell{border:0;border-radius:11px;cursor:pointer;min-height:44px;
+  background:color-mix(in srgb,var(--tc) calc(var(--a) * 100%),var(--surface-2));
+  box-shadow:inset 0 0 0 1px var(--line-soft);transition:transform .1s ease}
+.pcell:active{transform:scale(.93)}
+.pcell.on{background:var(--tg);box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px var(--tc)}
+.fit-simple .frow5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.n5{min-height:48px;border:0;border-radius:13px;cursor:pointer;font-family:var(--f-mono);font-size:15px;
+  background:var(--surface-2);color:var(--ink-2);box-shadow:0 3px 0 var(--lipn)}
+.n5.on{background:var(--grad-primary);color:#fff;box-shadow:0 3px 0 var(--edge-primary)}
+.fit-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.fit-nav .cnt{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.fit-faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.face{min-height:60px;border:0;border-radius:15px;cursor:pointer;display:grid;place-items:center;
+  background:var(--surface-2);color:var(--ink-2);box-shadow:0 3px 0 var(--lipn);transition:transform .1s ease}
+.face svg{width:30px;height:30px}
+.face.on{background:var(--grad-primary);color:#fff;box-shadow:0 3px 0 var(--edge-primary);transform:translateY(-2px)}
+.fit-facelab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin:7px 2px 0}
+.fit-rank .fit-card{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:15px;
+  padding:11px;margin-bottom:9px;border:1px solid var(--line-soft);box-shadow:0 3px 0 var(--lipn);touch-action:none}
+.fit-rank .fit-card.dragging{opacity:.9;box-shadow:var(--shadow-m);position:relative;z-index:3}
+.fit-card .vic{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;
+  background:var(--surface-2);color:var(--teal)}
+.fit-card .vic svg{width:19px;height:19px}
+.fit-card .vt{flex:1;min-width:0}
+.fit-card .vt b{display:block;font-size:14.5px;color:var(--ink)}
+.fit-card .vt span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.fit-card .updn{display:flex;flex-direction:column;gap:3px;flex:none}
+.fit-card .updn .dn svg{transform:rotate(180deg)}
+.fit-must{display:flex;align-items:center;gap:10px;width:100%;text-align:start;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-soft);border-radius:15px;padding:12px;margin-bottom:9px;
+  min-height:56px;font-family:inherit;color:var(--ink);box-shadow:0 3px 0 var(--lipn)}
+.fit-must .rk{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none}
+.fit-must .vic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;
+  background:var(--surface-2);color:var(--teal)}
+.fit-must .vic svg{width:17px;height:17px}
+.fit-must b{flex:1;font-size:14.5px}
+.fit-must .tick{opacity:0;color:var(--green-deep)}
+.fit-must .tick svg{width:19px;height:19px}
+.fit-must.on{background:color-mix(in srgb,var(--green) 13%,var(--surface))}
+.fit-must.on .tick{opacity:1}
+.fit-pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:96px;
+  justify-content:center;padding:14px 10px;border:1px solid var(--line-soft);border-radius:17px;
+  background:var(--surface);color:var(--ink);font-family:inherit;box-shadow:0 3px 0 var(--lipn);text-align:center}
+.pcard span{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;
+  background:var(--surface-2);color:var(--teal)}
+.pcard span svg{width:21px;height:21px}
+.pcard b{font-size:13px;font-weight:700;line-height:1.4}
+.pcard.on{background:var(--grad-primary);color:#fff;box-shadow:0 3px 0 var(--edge-primary)}
+.pcard.on span{background:rgba(255,255,255,.22);color:#fff}
+.fit-hours{text-align:center}
+.fit-hours output{display:block;font-family:var(--f-disp);font-size:30px;color:var(--ink);margin-bottom:14px}
+.fit-hours input{width:100%;accent-color:var(--teal);min-height:44px}
+.fit-hex,.fit-quad,.fit-comp{width:100%;max-width:280px;height:auto}
+.fit-hex .hit,.fit-quad .hit{cursor:pointer}
+.fit-hex.grow .int{animation:fitGrow .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes fitGrow{from{transform:scale(.05);transform-origin:110px 110px}to{transform:none}}
+.fit-pod{width:100%;max-width:260px;height:auto}
+.fit-bars .fb{margin-bottom:15px}
+.fit-bars .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.fit-bars .rail{position:relative;height:9px;border-radius:999px;background:var(--grid-empty)}
+.fit-bars .rail i{position:absolute;top:-4.5px;width:18px;height:18px;border-radius:50%;
+  background:var(--teal);box-shadow:0 0 0 3px var(--surface)}
+.fit-id{text-align:center}
+.fit-id .code{display:flex;justify-content:center;gap:8px}
+.fit-id .code span{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;color:#fff;
+  font-family:var(--f-disp);font-size:22px}
+.fit-id .codet{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin:8px 0 0}
+.fit-id .vrow{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+.vchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-2);
+  background:var(--surface-2);border-radius:999px;padding:5px 11px}
+.vchip svg{width:14px;height:14px}
+.qlegend{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:10px}
+.qlegend span{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.qlegend i{width:11px;height:11px;border-radius:3px;flex:none}
+.qlegend i.s{background:color-mix(in srgb,var(--green) 45%,transparent)}
+.qlegend i.g{background:color-mix(in srgb,var(--amber) 45%,transparent)}
+.qlegend i.u{background:color-mix(in srgb,var(--indigo) 35%,transparent)}
+.qlegend i.n{background:var(--surface-2)}
+.compwrap{position:relative;display:inline-block;max-width:280px;width:100%}
+.compwrap .cl{position:absolute;font-size:10.5px;color:var(--muted)}
+.compwrap .cl.t{top:0;left:50%;transform:translateX(-50%)}
+.compwrap .cl.b{bottom:0;left:50%;transform:translateX(-50%)}
+.compwrap .cl.s{top:50%;inset-inline-start:0;transform:translateY(-50%)}
+.compwrap .cl.e{top:50%;inset-inline-end:0;transform:translateY(-50%)}
+.vlist{margin-top:12px}
+.vrow2{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line-soft);text-align:start}
+.vrow2:last-child{border-bottom:0}
+.vrow2 .rk{font-family:var(--f-mono);font-size:11px;color:var(--muted);width:18px;flex:none}
+.vrow2 svg{width:17px;height:17px;color:var(--teal);flex:none}
+.vrow2 b{flex:1;font-size:13.5px;font-weight:600;color:var(--ink)}
+.vrow2.must b{color:var(--green-deep)}
+.mustt{font-size:10px;color:var(--green-deep);background:color-mix(in srgb,var(--green) 15%,transparent);
+  border-radius:999px;padding:3px 8px;flex:none}
+.fit-job .jh{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px}
+.fit-job .jic{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;
+  background:var(--tg);color:#fff}
+.fit-job .jic svg{width:21px;height:21px}
+.fit-job .jh b{display:block;font-size:15px;color:var(--ink)}
+.fit-job .jh span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.tagq{display:inline-block;font-size:10px;color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent);
+  border-radius:999px;padding:2px 8px;margin-top:3px}
+.jobs{display:flex;flex-wrap:wrap;gap:7px}
+.jobs span{font-size:12px;color:var(--ink-2);background:var(--surface-2);border-radius:11px;padding:7px 11px}
+.ctxrow{display:flex;flex-wrap:wrap;gap:7px}
+.cchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-2);
+  background:var(--surface-2);border-radius:999px;padding:6px 11px}
+.cchip svg{width:14px;height:14px;color:var(--teal)}
+.fit-krow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.kbtn{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;text-align:start;
+  padding:8px 10px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2);
+  color:var(--ink);font-family:inherit}
+.kbtn i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:7px;
+  background:var(--tc);color:#fff;font-style:normal;font-size:11px;font-weight:700}
+.kbtn b{flex:1;font-size:11.5px;font-weight:600}
+.kbtn span{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);flex:none}
+.fit-sheet .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.fit-sheet .nums>div{background:var(--surface-2);border-radius:14px;padding:12px;text-align:center}
+.fit-sheet .nums b{display:block;font-family:var(--f-disp);font-size:26px;color:var(--tc)}
+.fit-sheet .nums span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+
 /* ── the nine habits ── */
 .npill{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
 .npill-i{background:var(--surface);border-radius:15px;padding:13px 10px;text-align:center;
@@ -1332,6 +1483,7 @@ hr.rule{border:0;border-top:1px solid var(--line);margin:24px 0}
   <main id="sc-progress" class="screen"></main>
   <main id="sc-guide" class="screen"></main>
   <main id="sc-selftest" class="screen"></main>
+  <main id="sc-fit" class="screen"></main>
   <main id="sc-nine" class="screen"></main>
   <main id="sc-settings" class="screen"></main>
 </div>
@@ -3615,6 +3767,870 @@ function saveNight(){
   toast(a||g||f ? T("The day is closed","روز بسته شد") : T("Cleared","پاک شد"));
 }
 
+
+/* ═══════════ Find Your Fit ═══════════
+   Four chapters: what you enjoy and believe you can do, what you want from
+   work, what you are like, and what your week actually allows. None of it
+   touches the habit record — this module keeps its own key, so the worst a
+   bug here can do is lose its own answers.
+
+   The shape of it is one question a screen. Thirty items that each ask two
+   things at once, six cards to put in order, twenty sentences on a slider,
+   twelve pictures to pick from. Between chapters a small reveal, because a
+   test that shows nothing until the end is a test people abandon. */
+
+var FIT_KEY="fit_v2";
+
+/* The six types, each with a colour it keeps everywhere in this module, and
+   its angle on Holland's hexagon. S sits at 0° (people) and R opposite it
+   (things); C and E ride the top (data), I and A the bottom (ideas). */
+var RIA=[
+  {k:"R", c:"sand",    t:"Realistic",     tf:"واقع‌گرا",  ang:180,
+   d:"Hands, tools, things that can be fixed", df:"دست، ابزار، چیزی که می‌شود درستش کرد"},
+  {k:"I", c:"lapis",   t:"Investigative", tf:"جستجوگر",   ang:240,
+   d:"Questions, causes, figuring out why",     df:"سؤال، علت، فهمیدنِ چرا"},
+  {k:"A", c:"violet",  t:"Artistic",      tf:"هنری",      ang:300,
+   d:"Making something that was not there",     df:"ساختنِ چیزی که نبود"},
+  {k:"S", c:"emerald", t:"Social",        tf:"اجتماعی",   ang:0,
+   d:"People, teaching, listening",             df:"آدم‌ها، یاد دادن، شنیدن"},
+  {k:"E", c:"rose",    t:"Enterprising",  tf:"کارآفرین",  ang:60,
+   d:"Persuading, starting, running it",        df:"قانع کردن، راه انداختن، اداره کردن"},
+  {k:"C", c:"teal",    t:"Conventional",  tf:"منظم",      ang:120,
+   d:"Order, records, doing it exactly",        df:"نظم، ثبت، درست انجام دادن"}
+];
+function riaOf(k){ for(var i=0;i<RIA.length;i++) if(RIA[i].k===k) return RIA[i]; return RIA[0]; }
+function riaCol(k){ return COLS()[riaOf(k).c]; }
+function riaVars(k){
+  var c=riaCol(k);
+  return "--tc:"+c[0]+";--tl:"+c[1]+";--tg:linear-gradient(140deg,"+c[0]+" 0%,"+c[1]+" 100%);";
+}
+function riaName(k){ var r=riaOf(k); return T(r.t,r.tf); }
+
+/* Thirty items, mixed on purpose: grouping them by type turns the test into
+   a quiz about Holland rather than a question about you. */
+var FIT_Q=[
+  ["R","gear",     "Fixing something broken at home","تعمیر یک وسیله‌ی خراب خانه"],
+  ["I","target",   "Tracking down the cause of a problem","پیدا کردن علت یک مشکل با جستجو"],
+  ["A","palette",  "Drawing freely, with no template to follow","نقاشی یا طراحی آزاد بدون الگو"],
+  ["S","grad",     "Teaching a child a skill","یاد دادن یک مهارت به یک کودک"],
+  ["E","briefcase","Introducing and selling my own class or product","معرفی و فروش محصول یا کلاس خودم"],
+  ["C","calin",    "Planning meetings and a calendar precisely","برنامه‌ریزی دقیق جلسات و تقویم"],
+  ["R","box",      "Working with tools — building something out of wood","کار با ابزار، مثلاً ساختن کاردستی چوبی"],
+  ["I","book",     "Reading something scientific, say on how children develop","خواندن مطلب علمی، مثلاً درباره‌ی رشد کودک"],
+  ["A","doc",      "Designing an invitation card or a poster","طراحی کارت دعوت یا پوستر"],
+  ["S","chat",     "Listening while a friend talks something out","گوش دادن به درد دل دوستان"],
+  ["E","coins",    "Negotiating a price","مذاکره روی قیمت"],
+  ["C","calc",     "Keeping track of money in and out","ثبت دخل‌وخرج"],
+  ["R","plant",    "Gardening, and keeping plants alive","باغبانی و نگهداری گیاه"],
+  ["I","game",     "Puzzles and problems with a logic to them","حل معما و پازل منطقی"],
+  ["A","sparkle",  "Dreaming up a craft nobody has made yet","ایده‌پردازی برای یک کاردستی تازه"],
+  ["S","heart",    "Volunteering to help people","کار داوطلبانه برای کمک به دیگران"],
+  ["E","bolt",     "Starting a small business","راه‌اندازی یک کسب‌وکار کوچک"],
+  ["C","broom",    "Sorting things into order","مرتب و دسته‌بندی کردن وسایل"],
+  ["R","scissors", "Sewing, or making an object by hand","دوخت‌ودوز یا ساختن یک شیء با دست"],
+  ["I","scale",    "Trying different methods and comparing what happens","امتحان روش‌های مختلف و مقایسه‌ی نتیجه"],
+  ["A","feather",  "Writing a story or a poem for children","نوشتن داستان یا شعر برای بچه‌ها"],
+  ["S","users",    "Leading a small group through a workshop","هدایت یک گروه کوچک در کارگاه"],
+  ["E","layers",   "Running a few people and splitting the work between them","مدیریت و تقسیم کار بین چند نفر"],
+  ["C","notebook", "Doing paperwork carefully","انجام کارهای اداری با دقت"],
+  ["R","mountain", "Physical work, outdoors","کار بدنی در فضای باز"],
+  ["I","chart",    "Working out why something did not succeed","تحلیل اینکه چرا یک کار موفق نشد"],
+  ["A","home",     "Decorating a space","تزئین و دکوراسیون یک فضا"],
+  ["S","phone",    "Talking to parents about how their child is doing","صحبت با والدین درباره‌ی پیشرفت فرزندشان"],
+  ["E","globe",    "Promoting something on social media","تبلیغ در شبکه‌های اجتماعی"],
+  ["C","ruler",    "Following a procedure step by step","انجام کار طبق دستورالعمل گام‌به‌گام"]
+];
+
+/* Six work values, loosely after the O*NET families. This is a short
+   in-house version, not the Work Importance Profiler, and the footnote in
+   the dashboard says so. */
+var FIT_V=[
+  ["ach", "trophy", "Achievement","موفقیت",    "Seeing the result of my work, and getting better","دیدن نتیجه‌ی کارم و پیشرفت"],
+  ["cond","shield", "Conditions", "شرایط کاری","Decent money, sane hours, security","درآمد خوب، ساعت مناسب، امنیت"],
+  ["rec", "star",   "Recognition","دیده‌شدن",   "Being appreciated and respected","تحسین و احترام دیگران"],
+  ["rel", "users",  "Relationships","روابط",   "Good colleagues, helping people","همکاران خوب، کمک به آدم‌ها"],
+  ["sup", "heart",  "Support",    "حمایت",     "A manager or a system that backs you and is fair","مدیر یا سیستم پشتیبان و منصف"],
+  ["ind", "key",    "Independence","استقلال",  "Deciding for myself, on my own initiative","تصمیم‌گیری و ابتکار خودم"]
+];
+function fitVal(k){ for(var i=0;i<FIT_V.length;i++) if(FIT_V[i][0]===k) return FIT_V[i]; return FIT_V[0]; }
+
+/* Mini-IPIP (Donnellan et al., 2006), public domain. The English is kept
+   word for word; the Persian is ours and is flagged as unvalidated. */
+var FIT_P=[
+  ["E",0,"Am the life of the party.","در جمع، جانِ مهمانی‌ام."],
+  ["A",0,"Sympathize with others' feelings.","با احساسِ دیگران همدلی می‌کنم."],
+  ["C",0,"Get chores done right away.","کارها را همان موقع انجام می‌دهم."],
+  ["N",0,"Have frequent mood swings.","حال و هوایم زود عوض می‌شود."],
+  ["O",0,"Have a vivid imagination.","تخیلِ زنده‌ای دارم."],
+  ["E",1,"Don't talk a lot.","کم حرف می‌زنم."],
+  ["A",1,"Am not interested in other people's problems.","مشکلِ دیگران برایم جالب نیست."],
+  ["C",1,"Often forget to put things back in their proper place.","اغلب یادم می‌رود چیزها را سرِ جایشان بگذارم."],
+  ["N",1,"Am relaxed most of the time.","بیشترِ وقت‌ها آرامم."],
+  ["O",1,"Am not interested in abstract ideas.","ایده‌های انتزاعی برایم جالب نیست."],
+  ["E",0,"Talk to a lot of different people at parties.","در مهمانی با آدم‌های زیادی حرف می‌زنم."],
+  ["A",0,"Feel others' emotions.","احساسِ دیگران را حس می‌کنم."],
+  ["C",0,"Like order.","نظم را دوست دارم."],
+  ["N",0,"Get upset easily.","زود به هم می‌ریزم."],
+  ["O",1,"Have difficulty understanding abstract ideas.","فهمیدنِ ایده‌های انتزاعی برایم سخت است."],
+  ["E",1,"Keep in the background.","ترجیح می‌دهم تو چشم نباشم."],
+  ["A",1,"Am not really interested in others.","راستش دیگران خیلی برایم مهم نیستند."],
+  ["C",1,"Make a mess of things.","کارها را به هم می‌ریزم."],
+  ["N",1,"Seldom feel blue.","به‌ندرت دمغ می‌شوم."],
+  ["O",1,"Do not have a good imagination.","تخیلِ خوبی ندارم."]
+];
+var FIT_FACE=["اصلاً شبیه من نیست","کمتر شبیه من است","بینابین","تا حدی خودمم","دقیقاً خودمم"];
+var FIT_FACE_EN=["Not me at all","Not much like me","In between","Fairly like me","Exactly me"];
+
+/* Chapter four is context, not score: it changes what the dashboard says
+   back, never what it counts. */
+var FIT_C=[
+  {id:"flow", icon:"timer", q:"The last time you lost track of the hour, what were you doing?",
+   qf:"آخرین باری که گذرِ زمان را حس نکردی، مشغولِ چه بودی؟", o:[
+   ["make","box","Making something","ساختن با دست"],["solve","target","Reading or solving","مطالعه و حل مسئله"],
+   ["create","palette","Creating","نقاشی و خلق"],["people","users","With people","کار با آدم‌ها"],
+   ["start","bolt","Getting something going","راه انداختنِ کاری"],["order","broom","Putting things in order","مرتب کردن"]]},
+  {id:"ask", icon:"chat", q:"What do people come to you for?",
+   qf:"اطرافیان برای چه کاری سراغت می‌آیند؟", o:[
+   ["fix","gear","Fixing","تعمیر"],["explain","book","Explaining","توضیح علمی"],
+   ["art","feather","Something artistic","کارِ هنری"],["advice","heart","Advice","مشورت"],
+   ["organise","calin","Organising","سازمان‌دادنِ برنامه"],["numbers","calc","Numbers","حساب‌وکتاب"]]},
+  {id:"alone", icon:"home", q:"Alone, or with others?", qf:"تنها یا جمعی؟", o:[
+   ["solo","moon","Alone","تنها"],["pair","chat","With one or two","با یکی دو نفر"],["group","users","In a group","در جمع"]]},
+  {id:"boss", icon:"key", q:"On your own, or employed?", qf:"مستقل یا کارمند؟", o:[
+   ["own","key","Fully on my own","کاملاً مستقل"],["partner","users","On my own, with a partner","مستقل با همکار"],
+   ["job","briefcase","Employed, with a framework","کارمند با چارچوب"]]},
+  {id:"stage", icon:"layers", q:"Which part of the work?", qf:"کدام مرحله‌ی کار؟", o:[
+   ["idea","sparkle","The idea","ایده‌پردازی"],["do","bolt","The doing","اجرا"],["finish","check","The finishing","تمام کردنِ جزئیات"]]},
+  {id:"teach", icon:"grad", q:"What do you enjoy about teaching children?",
+   qf:"از آموزش به بچه‌ها چه چیزی را دوست داری؟", o:[
+   ["learn","book","Watching them learn","یاد گرفتنشان"],["bloom","sparkle","Their imagination opening","شکوفایی خلاقیتشان"],
+   ["joy","sun","The happy room","فضای شادِ کلاس"],["none","cross","I don't enjoy it","لذت نمی‌برم"]]},
+  {id:"one", icon:"swap", q:"Only one of them:", qf:"فقط یکی:", o:[
+   ["teachart","grad","Teaching art","آموزش هنر"],["sellart","palette","Making and selling the work","خلق و فروشِ اثر"]]},
+  {id:"sell", icon:"coins", q:"Selling your own work:", qf:"فروشِ کارِ خودت؟", o:[
+   ["easy","star","Very easy","خیلی راحت"],["ok","check","Fairly easy","نسبتاً راحت"],
+   ["hard","urge","Hard","سخت"],["veryhard","ban","Very hard","خیلی سخت"]]},
+  {id:"hours", icon:"clock", q:"Hours a week?", qf:"چند ساعت در هفته؟", slider:1,
+   o:[["lt10","clock","under 10","کمتر از ۱۰"],["10_20","clock","10 to 20","۱۰ تا ۲۰"],
+      ["20_30","clock","20 to 30","۲۰ تا ۳۰"],["gt30","clock","over 30","بیشتر از ۳۰"]]},
+  {id:"where", icon:"home", q:"Where?", qf:"محلِ کار؟", o:[
+   ["home","home","At home","خانه"],["mix","swap","A bit of both","ترکیبی"],["out","globe","Out of the house","بیرون"]]},
+  {id:"goal", icon:"flag", q:"What is it mainly for?", qf:"هدفِ اصلی؟", o:[
+   ["money","coins","Income","درآمد"],["self","heart","My own satisfaction","رضایتِ شخصی"],
+   ["free","key","Independence","استقلال"],["people","users","Being around people","ارتباط با آدم‌ها"]]},
+  {id:"wish", icon:"pen", q:"Something you have always wanted to try?",
+   qf:"کاری که همیشه دلت خواسته امتحانش کنی؟", text:1}
+];
+
+/* Where each type tends to find room. Suggestions, and the dashboard says so
+   above them in as many words. */
+var FIT_JOBS={
+  R:[["Pottery","سفالگری"],["Leatherwork","چرم‌دوزی"],["Handmade goods","ساخت دست‌سازه"],["Flower work","گل‌سازی"],["Gardening","باغبانی"]],
+  I:[["Educational content","تولید محتوای آموزشی"],["Education research","پژوهش آموزشی"],["Curriculum design","طراحی برنامه‌ی درسی"]],
+  A:[["Children's book illustration","تصویرگری کتاب کودک"],["Craft design","طراحی دست‌سازه"],["Murals","دیوارنگاری"],["Graphic design","طراحی گرافیک"]],
+  S:[["Children's art and creativity teaching","مربی هنر و خلاقیت کودک"],["Kindergarten teaching","مربی مهدکودک"],["Family workshops","کارگاه‌های خانوادگی"],["Adult teaching","آموزش بزرگسالان"]],
+  E:[["Opening a studio or school","راه‌اندازی آموزشگاه یا کارگاه"],["An online craft shop","فروشگاه آنلاین دست‌سازه"],["Running workshops","برگزاری ورکشاپ"]],
+  C:[["Running a school office","مدیریت اداری آموزشگاه"],["Planning and coordination","برنامه‌ریزی و هماهنگی"],["Small-business bookkeeping","حسابداری کسب‌وکار کوچک"]]
+};
+
+/* ── state ──
+   Its own key, its own try/catch. Nothing in here can reach the habit
+   record, which is the point: an experiment should not be able to cost you
+   three months of logs. */
+var F=null;
+function fitBlank(){
+  return { v:2, phase:"intro", i:0, taught:false, simple:false,
+           pad:{}, rank:["ach","cond","rec","rel","sup","ind"], must:{},
+           ipip:{}, ctx:{}, wish:"", doneAt:null };
+}
+function fitLoad(){
+  try{
+    var raw=localStorage.getItem(FIT_KEY);
+    if(raw){
+      var o=JSON.parse(raw), b=fitBlank();
+      if(o&&typeof o==="object"){
+        ["phase","wish"].forEach(function(k){ if(typeof o[k]==="string") b[k]=o[k]; });
+        if(isFinite(o.i)) b.i=Math.max(0,Math.round(o.i));
+        b.taught=!!o.taught; b.simple=!!o.simple;
+        if(o.pad&&typeof o.pad==="object") b.pad=o.pad;
+        if(o.ipip&&typeof o.ipip==="object") b.ipip=o.ipip;
+        if(o.ctx&&typeof o.ctx==="object") b.ctx=o.ctx;
+        if(o.must&&typeof o.must==="object") b.must=o.must;
+        if(Array.isArray(o.rank)&&o.rank.length===6) b.rank=o.rank.slice();
+        if(o.doneAt) b.doneAt=o.doneAt;
+      }
+      return b;
+    }
+  }catch(e){}
+  return fitBlank();
+}
+function fitSave(){ try{ localStorage.setItem(FIT_KEY, JSON.stringify(F)); }catch(e){} }
+function fitReset(){ F=fitBlank(); fitSave(); renderFit(); }
+
+/* ── scoring ── */
+function fitMean(list){ var s=0,i; for(i=0;i<list.length;i++) s+=list[i]; return list.length? s/list.length : 0; }
+function fitRound(n){ return Math.round(n*100)/100; }
+function fitScore(){
+  var interest={}, confidence={};
+  RIA.forEach(function(r){
+    var iv=[], cv=[];
+    FIT_Q.forEach(function(q,n){
+      if(q[0]!==r.k) return;
+      var a=F.pad[n];
+      if(a){ iv.push(a[0]); cv.push(a[1]); }
+    });
+    interest[r.k]=fitRound(fitMean(iv));
+    confidence[r.k]=fitRound(fitMean(cv));
+  });
+  /* the code is the three strongest interests, and ties stay tied: inventing
+     an order between two equal numbers is the one lie a profile like this
+     can tell without anybody noticing */
+  var sorted=RIA.map(function(r){ return r.k; }).sort(function(a,b){
+    return interest[b]-interest[a] || RIA.map(function(r){return r.k;}).indexOf(a)-RIA.map(function(r){return r.k;}).indexOf(b);
+  });
+  var groups=[], last=null;
+  sorted.forEach(function(k){
+    if(last!==null && interest[k]===interest[last]) groups[groups.length-1].push(k);
+    else groups.push([k]);
+    last=k;
+  });
+  var code=[], n=0;
+  for(var g=0; g<groups.length && n<3; g++){ code.push(groups[g]); n+=groups[g].length; }
+
+  var vals=RIA.map(function(r){ return interest[r.k]; });
+  var hi=Math.max.apply(null,vals), lo=Math.min.apply(null,vals);
+  var mean=fitMean(vals);
+
+  var quad={};
+  RIA.forEach(function(r){
+    var i=interest[r.k], c=confidence[r.k];
+    quad[r.k] = i>=3 ? (c>=3 ? "strength" : "grow") : (c>=3 ? "unloved" : "notnow");
+  });
+
+  /* resultant of the six interest vectors around the hexagon, which lands
+     the profile somewhere on people/things by data/ideas */
+  var vx=0, vy=0;
+  RIA.forEach(function(r){
+    var w=interest[r.k]-mean, a=r.ang*Math.PI/180;
+    vx+=w*Math.cos(a); vy+=w*Math.sin(a);
+  });
+
+  var big5={};
+  ["E","A","C","N","O"].forEach(function(f){
+    var s=0, seen=0;
+    FIT_P.forEach(function(p,ix){
+      if(p[0]!==f) return;
+      var a=F.ipip[ix];
+      if(!a) return;
+      seen++; s+= p[1] ? 6-a : a;
+    });
+    big5[f]= seen===4 ? s : null;
+  });
+  /* N is reported as its opposite. "Neurotic" is a word that does nothing
+     for a person reading their own result. */
+  var stability = big5.N==null ? null : 24-big5.N;
+
+  return { interest:interest, confidence:confidence, code:code, quad:quad,
+           flat:(hi-lo)<1.0, mean:fitRound(mean), vx:vx, vy:vy,
+           big5:big5, stability:stability };
+}
+function fitPct(x){ return x==null? 0 : Math.round((x-4)/16*100); }
+function fitCodeText(code){
+  return code.map(function(g){ return g.join("="); }).join(" / ");
+}
+
+/* ── chapter bookkeeping ── */
+var FIT_CH=[
+  {key:"ch1", n:30, secs:8,  t:"Interest",   tf:"علاقه"},
+  {key:"ch2", n:2,  secs:70, t:"Values",     tf:"ارزش‌ها"},
+  {key:"ch3", n:20, secs:6,  t:"Personality",tf:"شخصیت"},
+  {key:"ch4", n:12, secs:8,  t:"Your week",  tf:"شرایط"}
+];
+function fitChIndex(){
+  for(var i=0;i<FIT_CH.length;i++) if(FIT_CH[i].key===F.phase) return i;
+  if(F.phase==="rev1") return 1;
+  if(F.phase==="rev2") return 2;
+  if(F.phase==="rev3") return 3;
+  return F.phase==="result" ? 4 : 0;
+}
+function fitDone(ch){
+  if(ch===0) return Object.keys(F.pad).length;
+  if(ch===1) return F.phase==="ch2" ? F.i : 2;
+  if(ch===2) return Object.keys(F.ipip).length;
+  return FIT_C.filter(function(q){ return F.ctx[q.id]!=null || (q.text&&F.wish); }).length;
+}
+function fitRemainMin(){
+  var secs=0, here=fitChIndex();
+  for(var i=here;i<FIT_CH.length;i++){
+    var left = i===here ? FIT_CH[i].n-fitDone(i) : FIT_CH[i].n;
+    secs += Math.max(0,left)*FIT_CH[i].secs;
+  }
+  return Math.max(1, Math.round(secs/60));
+}
+
+/* ── small drawings ──
+   Everything here is inline SVG so it takes the palette with it and needs
+   nothing from the network. */
+function fitRoad(active){
+  var s='<svg class="fit-road" viewBox="0 0 300 54" aria-hidden="true">'
+    + '<path d="M18 36 C 80 10, 130 54, 190 28 S 265 20, 282 32" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/>';
+  var pts=[[18,36],[108,31],[190,28],[282,32]];
+  pts.forEach(function(p,i){
+    var on=i<active, cur=i===active;
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(cur?11:9)+'" fill="'+(on?"var(--green)":(cur?"var(--surface)":"var(--surface-2)"))+'"'
+      + ' stroke="'+(cur?"var(--green)":"var(--line)")+'" stroke-width="'+(cur?3:2)+'"/>';
+    if(on) s+='<path d="M'+(p[0]-4)+' '+p[1]+'l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    else s+='<text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="monospace">'+(i+1)+"</text>";
+  });
+  return s+"</svg>";
+}
+function fitBar(){
+  var ch=fitChIndex(), c=FIT_CH[Math.min(ch,3)];
+  var pct=Math.round(Math.min(1,fitDone(Math.min(ch,3))/c.n)*100);
+  return '<div class="fit-bar"><div class="t"><b>'+T(c.t,c.tf)+"</b><span>"
+    + T("chapter ","فصلِ ")+N(Math.min(ch,3)+1)+T(" of 4"," از ۴")+" &middot; ~"+N(fitRemainMin())+T(" min"," دقیقه")+"</span></div>"
+    + '<div class="rail"><i style="width:'+pct+'%"></i></div></div>';
+}
+function fitFace(n,on){
+  var mouth=["M8 16.2Q12 12.6 16 16.2","M8 15.6Q12 13.8 16 15.6","M8 15h8",
+             "M8 14.6Q12 16.6 16 14.6","M8 14Q12 18.4 16 14"][n-1];
+  return '<svg viewBox="0 0 24 24" class="lu" aria-hidden="true">'
+    + '<circle cx="12" cy="12" r="9"/><circle cx="9.2" cy="9.6" r="'+(on?1.3:1.1)+'" fill="currentColor" stroke="none"/>'
+    + '<circle cx="14.8" cy="9.6" r="'+(on?1.3:1.1)+'" fill="currentColor" stroke="none"/>'
+    + '<path d="'+mouth+'"/></svg>';
+}
+
+/* ── the shared drawings ── */
+function fitPt(ang,r,cx,cy){
+  var a=ang*Math.PI/180;
+  return [ (cx+r*Math.cos(a)).toFixed(1), (cy-r*Math.sin(a)).toFixed(1) ];
+}
+function fitPoly(vals,R,cx,cy){
+  return RIA.map(function(r){
+    var v=vals[r.k]||1, p=fitPt(r.ang, R*Math.max(0,(v-1))/4, cx, cy);
+    return p[0]+","+p[1];
+  }).join(" ");
+}
+function fitHexSVG(sc,opts){
+  opts=opts||{};
+  var R=78, cx=110, cy=110;
+  var frame=RIA.map(function(r){ var p=fitPt(r.ang,R,cx,cy); return p[0]+","+p[1]; }).join(" ");
+  var s='<svg class="fit-hex'+(opts.grow?" grow":"")+'" viewBox="0 0 220 220" role="img" aria-label="'
+    + esc(T("Interest by type","علاقه بر حسبِ تیپ"))+'">';
+  [0.25,0.5,0.75,1].forEach(function(f){
+    s+='<polygon points="'+RIA.map(function(r){ var p=fitPt(r.ang,R*f,cx,cy); return p[0]+","+p[1]; }).join(" ")
+      + '" fill="none" stroke="var(--line-soft)" stroke-width="1"/>';
+  });
+  s+='<polygon points="'+frame+'" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+  if(opts.conf) s+='<polygon class="conf" points="'+fitPoly(sc.confidence,R,cx,cy)
+    + '" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="4 4"/>';
+  s+='<polygon class="int" points="'+fitPoly(sc.interest,R,cx,cy)+'" fill="var(--wash-fit)" stroke="var(--teal)" stroke-width="2.5"/>';
+  RIA.forEach(function(r){
+    var c=riaCol(r.k), p=fitPt(r.ang,R*Math.max(0,(sc.interest[r.k]-1))/4,cx,cy);
+    var lab=fitPt(r.ang,R+19,cx,cy);
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+c[0]+'"/>'
+      + '<text x="'+lab[0]+'" y="'+(+lab[1]+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+c[0]+'">'+r.k+"</text>";
+    if(opts.tap) s+='<circle class="hit" cx="'+lab[0]+'" cy="'+lab[1]+'" r="17" fill="transparent" data-ftype="'+r.k+'"/>';
+  });
+  return s+"</svg>";
+}
+function fitQuadSVG(sc){
+  var s='<svg class="fit-quad" viewBox="0 0 220 220" role="img" aria-label="'
+    + esc(T("Interest against confidence","علاقه در برابرِ اعتمادبه‌نفس"))+'">'
+    + '<rect x="110" y="20" width="90" height="90" fill="color-mix(in srgb,var(--green) 10%,transparent)"/>'
+    + '<rect x="110" y="110" width="90" height="90" fill="color-mix(in srgb,var(--amber) 11%,transparent)"/>'
+    + '<rect x="20" y="20" width="90" height="90" fill="color-mix(in srgb,var(--indigo) 8%,transparent)"/>'
+    + '<line x1="20" y1="110" x2="200" y2="110" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<line x1="110" y1="20" x2="110" y2="200" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<rect x="20" y="20" width="180" height="180" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+  RIA.forEach(function(r){
+    var i=sc.interest[r.k], c=sc.confidence[r.k], col=riaCol(r.k);
+    var x=20+(Math.max(1,i)-1)/4*180, y=200-(Math.max(1,c)-1)/4*180;
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="13" fill="'+col[1]+'" stroke="'+col[0]+'" stroke-width="2.5"/>'
+      + '<text x="'+x.toFixed(1)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+col[0]+'">'+r.k+"</text>"
+      + '<circle class="hit" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="17" fill="transparent" data-ftype="'+r.k+'"/>';
+  });
+  return s+"</svg>";
+}
+function fitCompassSVG(sc){
+  var k=17.5, x=110+sc.vx*k, y=110-sc.vy*k;
+  return '<svg class="fit-comp" viewBox="0 0 220 220" role="img" aria-label="'
+    + esc(T("People to things, data to ideas","آدم‌ها تا اشیا، داده تا ایده"))+'">'
+    + '<circle cx="110" cy="110" r="78" fill="none" stroke="var(--line-soft)" stroke-width="1"/>'
+    + '<circle cx="110" cy="110" r="39" fill="none" stroke="var(--line-soft)" stroke-width="1"/>'
+    + '<line x1="22" y1="110" x2="198" y2="110" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<line x1="110" y1="22" x2="110" y2="198" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="var(--teal)" stroke="var(--surface)" stroke-width="3"/>'
+    + "</svg>";
+}
+function fitPodiumSVG(){
+  var top=F.rank.slice(0,3), h=[62,46,34], order=[1,0,2];
+  var s='<svg class="fit-pod" viewBox="0 0 240 130" role="img" aria-label="'
+    + esc(T("Your three strongest values","سه ارزشِ اولت"))+'">';
+  order.forEach(function(slot,col){
+    var k=top[slot], v=fitVal(k), x=12+col*76, hh=h[slot];
+    s+='<rect x="'+x+'" y="'+(118-hh)+'" width="68" height="'+hh+'" rx="8" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>'
+      + '<text x="'+(x+34)+'" y="'+(118-hh+18)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+(slot+1)+"</text>"
+      + '<text x="'+(x+34)+'" y="112" text-anchor="middle" font-size="10" fill="var(--muted)">'+esc(T(v[2],v[3]))+"</text>";
+  });
+  return s+"</svg>";
+}
+var FIT_POLE={
+  E:[["Reserved","درون‌گرا"],["Outgoing","برون‌گرا"]],
+  A:[["Frank","رک"],["Warm","همدل"]],
+  C:[["Flexible","انعطاف‌پذیر"],["Orderly","منظم"]],
+  S:[["Reactive","واکنشی"],["Steady","آرام"]],
+  O:[["Concrete","عینی"],["Imaginative","خیال‌پرداز"]]
+};
+function fitBarsHTML(sc){
+  var rows=[["E",sc.big5.E],["A",sc.big5.A],["C",sc.big5.C],["S",sc.stability],["O",sc.big5.O]];
+  return '<div class="fit-bars">'+rows.map(function(r){
+    var p=fitPct(r[1]), pole=FIT_POLE[r[0]];
+    return '<div class="fb"><div class="lab"><span>'+T(pole[0][0],pole[0][1])+"</span><span>"+T(pole[1][0],pole[1][1])+"</span></div>"
+      + '<div class="rail"><i style="inset-inline-start:calc('+p+'% - 9px)"></i></div></div>';
+  }).join("")+"</div>";
+}
+
+/* ── the screens ── */
+function renderFit(){
+  if(!F) F=fitLoad();
+  var h;
+  if(F.phase==="result") h=fitResult();
+  else if(F.phase==="intro") h=fitIntro();
+  else if(F.phase==="ch1") h=fitCh1();
+  else if(F.phase==="ch2") h=fitCh2();
+  else if(F.phase==="ch3") h=fitCh3();
+  else if(F.phase==="ch4") h=fitCh4();
+  else h=fitReveal(F.phase);
+  setHTML($("#sc-fit"),h);
+}
+function fitIntro(){
+  var seen=Object.keys(F.pad).length||Object.keys(F.ipip).length;
+  return '<div class="mast"><p class="eyebrow">'+T("Four chapters","چهار فصل")+"</p>"
+    + T('<h1>Find your <span class="g">fit</span></h1>','<h1><span class="g">استعدادیابی</span></h1>')
+    + '<p class="sub">'+T("About fifteen minutes. There is no right answer — just be yourself.",
+        "حدود ۱۵ دقیقه. جوابِ درست یا غلط ندارد؛ فقط خودت باش.")+"</p></div>"
+    + '<div class="panel fit-mapcard">'+fitRoad(0)
+    + '<div class="fit-legend">'+FIT_CH.map(function(c,i){
+        return "<span><b>"+N(i+1)+"</b>"+T(c.t,c.tf)+"</span>"; }).join("")+"</div></div>"
+    + '<button class="btn primary wide big-go" data-fgo="'+(seen?"resume":"start")+'">'+ic("sunrise")
+    + (seen? T("Pick up where you left off","از همان‌جا که ماندی ادامه بده") : T("Start","شروع"))+"</button>"
+    + (seen? '<button class="btn ghost wide" data-freset="1" style="margin-top:9px">'+T("Start over","از اول")+"</button>" : "")
+    + (F.doneAt? '<button class="btn line wide" data-fgo="result" style="margin-top:9px">'+ic("chart")
+        + T("See the last result","نتیجه‌ی قبلی را ببین")+"</button>" : "")
+    + '<p class="foot" style="margin-top:22px">'+T("A tool for thinking about yourself, not a standardised psychometric test. What comes out is an interpretation, not a verdict.",
+        "ابزارِ خودشناسی است، نه آزمونِ استانداردِ روان‌سنجی. نتیجه یک تحلیل است، نه تشخیصِ قطعی.")+"</p>";
+}
+
+/* ── chapter 1: the pad ── */
+var fitTmpI=null;
+function fitPadHTML(idx,q,sample){
+  var k=q[0], cols=[1,2,3,4,5];
+  if(LANG==="fa") cols=[5,4,3,2,1];
+  var cur=sample?null:F.pad[idx];
+  var g="";
+  for(var c=5;c>=1;c--){
+    for(var ci=0;ci<5;ci++){
+      var i=cols[ci];
+      var on=cur&&cur[0]===i&&cur[1]===c;
+      var a=((i+c-2)/8*0.5+0.06).toFixed(3);
+      g+='<button type="button" class="pcell'+(on?" on":"")+'" style="--a:'+a+'"'
+        + ' data-fpad="'+idx+"|"+i+"|"+c+'" aria-pressed="'+(on?"true":"false")
+        + '" aria-label="'+esc(T("like ","علاقه ")+i+T(", can do ","، توان ")+c)+'"></button>';
+    }
+  }
+  return '<div class="fit-pad" style="'+riaVars(k)+'">'
+    + '<div class="ax y"><span>'+T("I could","از پسش برمی‌آیم")+"</span><span>"+T("not sure","مطمئن نیستم")+"</span></div>"
+    + '<div class="pgrid">'+g+"</div>"
+    + '<div class="ax x"><span>'+T("meh","بی‌تفاوت")+"</span><span>"+T("love it","عاشقشم")+"</span></div></div>";
+}
+function fitSimpleHTML(idx){
+  var cur=F.pad[idx]||[null,null];
+  var row=function(kind,val,lo,hi){
+    var s='<p class="fl">'+lo+"</p><div class=\"frow5\">";
+    for(var n=1;n<=5;n++) s+='<button type="button" class="n5'+((val===n)?" on":"")+'" data-fsimp="'+idx+"|"+kind+"|"+n+'"'
+      + ' aria-pressed="'+(val===n?"true":"false")+'">'+N(n)+"</button>";
+    return s+"</div>";
+  };
+  return '<div class="fit-simple">'
+    + row("i", fitTmpI!=null?fitTmpI:cur[0], T("How much do you like it?","چقدر دوستش داری؟"))
+    + row("c", cur[1], T("How well could you do it?","چقدر از پسش برمی‌آیی؟"))+"</div>";
+}
+function fitCh1(){
+  if(!F.taught) return fitTeach();
+  var idx=F.i, q=FIT_Q[idx];
+  if(!q){ F.phase="rev1"; F.i=0; fitSave(); return fitReveal("rev1"); }
+  return fitBar()
+    + '<div class="fit-q" style="'+riaVars(q[0])+'"><span class="qic">'+ic(q[1])+"</span>"
+    + "<h2>"+esc(T(q[2],q[3]))+"</h2></div>"
+    + (F.simple? fitSimpleHTML(idx) : fitPadHTML(idx,q,false))
+    + '<div class="fit-nav">'
+    + '<button class="btn ghost sm" data-fback="1"'+(idx?"":' disabled')+'>'+T("Back","قبلی")+"</button>"
+    + '<span class="cnt">'+N(idx+1)+" / "+N(30)+"</span>"
+    + '<button class="btn ghost sm" data-fsimple="1">'+(F.simple?T("Grid mode","حالتِ مربع"):T("Simple mode","حالتِ ساده"))+"</button></div>";
+}
+function fitTeach(){
+  return fitBar()
+    + '<div class="panel"><h3>'+T("One tap answers both","یک لمس، دو جواب")+"</h3>"
+    + '<p class="law-d">'+T("The square asks two things at once. Left to right: how much you like it. Bottom to top: how well you think you could do it. Tap once, anywhere.",
+        "مربع دو چیز را با هم می‌پرسد. در عرض: چقدر دوستش داری. از پایین به بالا: چقدر فکر می‌کنی از پسش برمی‌آیی. یک بار بزن، هر جایش که خواستی.")+"</p>"
+    + '<p class="law-d" style="margin-top:8px">'+T("This one is practice and is not saved.","این یکی تمرینی است و ذخیره نمی‌شود.")+"</p></div>"
+    + '<div class="fit-q" style="'+riaVars("S")+'"><span class="qic">'+ic("cup")+"</span>"
+    + "<h2>"+T("Making coffee for a friend","قهوه درست کردن برای یک دوست")+"</h2></div>"
+    + fitPadHTML(-1,["S","cup","",""],true)
+    + '<p class="foot" style="text-align:center">'+T("Tap any square to begin.","هر خانه‌ای را بزنی، شروع می‌شود.")+"</p>";
+}
+
+/* ── chapter 2: order the six, then say which really matter ── */
+function fitCh2(){
+  if(F.i>=1) return fitCh2Must();
+  return fitBar()
+    + '<div class="fit-q"><h2>'+T("Put them in order — most important at the top","بچینشان: مهم‌ترین، بالا")+"</h2></div>"
+    + '<div id="fitRank" class="fit-rank">'+F.rank.map(function(k,n){
+        var v=fitVal(k);
+        return '<div class="fit-card" data-row="'+k+'">'
+          + '<button class="grip" data-fgrip="'+k+'" aria-label="'+esc(T("Drag to reorder","بکش تا جابه‌جا شود"))+'">'+ic("grip")+"</button>"
+          + '<span class="vic">'+ic(v[1])+"</span>"
+          + '<div class="vt"><b>'+T(v[2],v[3])+"</b><span>"+T(v[4],v[5])+"</span></div>"
+          + '<div class="updn"><button class="iconbtn sm" data-fup="'+k+'"'+(n?"":" disabled")
+            + ' aria-label="'+esc(T("Up","بالا"))+'">'+ic("chev")+"</button>"
+          + '<button class="iconbtn sm dn" data-fdn="'+k+'"'+(n<5?"":" disabled")
+            + ' aria-label="'+esc(T("Down","پایین"))+'">'+ic("chev")+"</button></div></div>";
+      }).join("")+"</div>"
+    + '<button class="btn primary wide" data-fnext="must" style="margin-top:14px">'+T("Next","بعدی")+"</button>";
+}
+function fitCh2Must(){
+  var n=Object.keys(F.must).filter(function(k){ return F.must[k]; }).length;
+  return fitBar()
+    + '<div class="fit-q"><h2>'+T("Which of these really matter to you?","کدام‌ها برایت واقعاً مهم‌اند؟")+"</h2></div>"
+    + '<p class="foot left" style="margin:0 0 12px">'+T("At least one. As many as you like.","حداقل یکی. هر چندتا که خواستی.")+"</p>"
+    + F.rank.map(function(k,i){
+        var v=fitVal(k), on=!!F.must[k];
+        return '<button type="button" class="fit-must'+(on?" on":"")+'" data-fmust="'+k+'" aria-pressed="'+on+'">'
+          + '<span class="rk">'+N(i+1)+"</span><span class=\"vic\">"+ic(v[1])+"</span>"
+          + "<b>"+T(v[2],v[3])+"</b><span class=\"tick\">"+ic("check")+"</span></button>";
+      }).join("")
+    + '<div class="fit-nav"><button class="btn ghost sm" data-fback="1">'+T("Back","قبلی")+"</button>"
+    + '<button class="btn primary sm" data-fnext="rev2"'+(n?"":" disabled")+">"+T("Done","تمام")+"</button></div>";
+}
+
+/* ── chapter 3: twenty sentences ── */
+function fitCh3(){
+  var idx=F.i, p=FIT_P[idx];
+  if(!p){ F.phase="rev3"; F.i=0; fitSave(); return fitReveal("rev3"); }
+  var cur=F.ipip[idx];
+  return fitBar()
+    + '<div class="fit-q mirror"><span class="qic">'+ic("eye")+"</span><h2>"+esc(T(p[2],p[3]))+"</h2></div>"
+    + '<div class="fit-faces" role="group">'+[1,2,3,4,5].map(function(n){
+        return '<button type="button" class="face'+(cur===n?" on":"")+'" data-fipip="'+idx+"|"+n+'"'
+          + ' aria-pressed="'+(cur===n?"true":"false")+'" aria-label="'+esc(T(FIT_FACE_EN[n-1],FIT_FACE[n-1]))+'">'
+          + fitFace(n,cur===n)+"</button>";
+      }).join("")+"</div>"
+    + '<p class="fit-facelab">'+T(FIT_FACE_EN[0],FIT_FACE[0])+"<span>"+T(FIT_FACE_EN[4],FIT_FACE[4])+"</span></p>"
+    + '<div class="fit-nav"><button class="btn ghost sm" data-fback="1"'+(idx?"":' disabled')+">"+T("Back","قبلی")+"</button>"
+    + '<span class="cnt">'+N(idx+1)+" / "+N(20)+"</span><span></span></div>";
+}
+
+/* ── chapter 4: twelve pictures ── */
+function fitCh4(){
+  var idx=F.i, q=FIT_C[idx];
+  if(!q){ F.phase="result"; F.i=0; F.doneAt=today(); fitSave(); return fitResult(); }
+  var h=fitBar()+'<div class="fit-q"><span class="qic">'+ic(q.icon)+"</span><h2>"+esc(T(q.q,q.qf))+"</h2></div>";
+  if(q.text){
+    h+='<textarea class="in ta" id="fitWish" rows="3" maxlength="200" placeholder="'
+      + esc(T("optional","اختیاری"))+'">'+esc(F.wish||"")+"</textarea>"
+      + '<button class="btn primary wide" data-fwish="1" style="margin-top:12px">'+T("Finish","تمام")+"</button>";
+  } else if(q.slider){
+    var cur=q.o.map(function(o){ return o[0]; }).indexOf(F.ctx[q.id]);
+    if(cur<0) cur=1;
+    h+='<div class="fit-hours"><output id="fitHrOut">'+esc(T(q.o[cur][2],q.o[cur][3]))+"</output>"
+      + '<input type="range" min="0" max="3" step="1" value="'+cur+'" id="fitHr" data-fhours="'+q.id+'"'
+      + ' aria-label="'+esc(T(q.q,q.qf))+'"></div>'
+      + '<button class="btn primary wide" data-fhrok="'+q.id+'" style="margin-top:14px">'+T("Next","بعدی")+"</button>";
+  } else {
+    h+='<div class="fit-pick">'+q.o.map(function(o){
+        var on=F.ctx[q.id]===o[0];
+        return '<button type="button" class="pcard'+(on?" on":"")+'" data-fctx="'+q.id+"|"+o[0]+'" aria-pressed="'+on+'">'
+          + "<span>"+ic(o[1])+"</span><b>"+T(o[2],o[3])+"</b></button>";
+      }).join("")+"</div>";
+  }
+  return h+'<div class="fit-nav"><button class="btn ghost sm" data-fback="1">'+T("Back","قبلی")+"</button>"
+    + '<span class="cnt">'+N(idx+1)+" / "+N(12)+"</span><span></span></div>";
+}
+
+/* ── the small reveals ── */
+function fitReveal(which){
+  var sc=fitScore(), h='<div class="mast"><p class="eyebrow">'+T("Chapter done","فصل تمام شد")+"</p>";
+  if(which==="rev1"){
+    var top=sc.code[0][0], r=riaOf(top);
+    h+=T('<h1>A first <span class="g">shape</span></h1>','<h1>یک <span class="g">شکلِ</span> اولیه</h1>')+"</div>"
+      + '<div class="panel" style="text-align:center">'+fitHexSVG(sc,{grow:1})
+      + '<p class="law-d" style="margin:10px 0 0">'
+      + T("Your strongest pull is towards ","بیشترین کششِ تو به سمتِ ")
+      + '<b style="color:'+riaCol(top)[0]+'">'+riaName(top)+"</b>"
+      + (sc.code[0].length>1? T(" — tied with others"," — هم‌تراز با بقیه") : "")+".</p></div>"
+      + '<div class="alert calm"><div class="alert-h">'+ic("cup")+"<b>"+T("Take a breath","یه نفس بکش")+"</b></div>"
+      + "<p>"+T("That was the long one. Your progress is saved — you can close the app and come back.",
+          "طولانی‌ترینش همین بود. پیشرفتت ذخیره شده — می‌توانی اپ را ببندی و بعداً برگردی.")+"</p></div>";
+  } else if(which==="rev2"){
+    h+=T('<h1>What you <span class="g">want</span></h1>','<h1>چه <span class="g">می‌خواهی</span></h1>')+"</div>"
+      + '<div class="panel" style="text-align:center">'+fitPodiumSVG()
+      + '<p class="law-d" style="margin:10px 0 0">'+T("Your top three, in your order.","سه‌تای اول، به ترتیبی که خودت چیدی.")+"</p></div>";
+  } else {
+    h+=T('<h1>Five <span class="g">dials</span></h1>','<h1>پنج <span class="g">عقربه</span></h1>')+"</div>"
+      + '<div class="panel">'+fitBarsHTML(sc)
+      + '<p class="law-d" style="margin:10px 0 0">'+T("Neither end is better than the other.","هیچ‌کدام از دو سر، بهتر از آن یکی نیست.")+"</p></div>";
+  }
+  return h+'<button class="btn primary wide big-go" data-fnext="'+which+'">'+ic("sunrise")
+    + T("Carry on","ادامه‌ی سفر")+"</button>"
+    + '<div class="fit-mapcard" style="margin-top:16px">'+fitRoad(fitChIndex())+"</div>";
+}
+
+/* ── the dashboard ── */
+var FIT_QUAD={
+  strength:["Strength","نقطه‌ی قوت","You like it and you back yourself","دوستش داری و از پسش برمی‌آیی"],
+  grow:    ["Room to grow","فرصت رشد","You like it; the confidence is what is missing","دوستش داری؛ چیزی که کم است اعتمادبه‌نفس است"],
+  unloved: ["Skill without pull","مهارت بی‌انگیزه","You can do it, but it may drain you","بلدی، ولی شاید انرژی‌ات را بگیرد"],
+  notnow:  ["Not for now","فعلاً نه","Neither the pull nor the confidence","نه کشش، نه اعتمادبه‌نفس"]
+};
+function fitResult(){
+  var sc=fitScore();
+  var flat=sc.code.map(function(g){ return g; }).reduce(function(a,g){ return a.concat(g); },[]);
+  var h='<div class="mast"><p class="eyebrow">'+T("Your profile","پروفایلِ تو")+"</p>"
+    + T('<h1>Where you <span class="g">fit</span></h1>','<h1>کجا <span class="g">جا می‌افتی</span></h1>')+"</div>";
+
+  /* 1 · the card */
+  h+='<div class="panel fit-id"><div class="code">'+flat.slice(0,3).map(function(k){
+      return '<span style="background:'+riaCol(k)[0]+'">'+k+"</span>"; }).join("")+"</div>"
+    + '<p class="codet">'+esc(fitCodeText(sc.code))+"</p>"
+    + '<div class="vrow">'+F.rank.slice(0,3).map(function(k){
+        var v=fitVal(k);
+        return '<span class="vchip">'+ic(v[1])+T(v[2],v[3])+"</span>"; }).join("")+"</div>"
+    + '<p class="law-d" style="margin:10px 0 0">'
+    + T("Strongest pull: ","بیشترین کشش: ")+esc(riaName(flat[0]))
+    + T(". What you want most from work: ",". چیزی که بیش از همه از کار می‌خواهی: ")
+    + esc(T(fitVal(F.rank[0])[2],fitVal(F.rank[0])[3]))+".</p></div>";
+
+  if(sc.flat) h+='<div class="alert calm"><div class="alert-h">'+ic("scale")+"<b>"
+    + T("Your interests sit close together","علایقت به هم نزدیک‌اند")+"</b></div><p>"
+    + T("No type stands out by much, so read the ordering below with care — a small difference here is not a strong signal.",
+        "هیچ تیپی خیلی جلو نزده، پس ترتیبِ پایین را با احتیاط بخوان — اختلافِ کم اینجا نشانه‌ی محکمی نیست.")+"</p></div>";
+
+  /* 2 · hexagon */
+  h+='<div class="sec"><h2>'+T("Interest and confidence","علاقه و اعتمادبه‌نفس")+'</h2><span class="note">'
+    + T("tap a letter","حرف‌ها را بزن")+"</span></div>"
+    + '<div class="panel" style="text-align:center">'+fitHexSVG(sc,{conf:1,tap:1})
+    + '<p class="foot">'+T("Filled: interest. Dashed: confidence.","پُر: علاقه. خط‌چین: اعتمادبه‌نفس.")+"</p>"
+    + fitTypeRow(sc)+"</div>";
+
+  /* 3 · quadrants */
+  h+='<div class="sec"><h2>'+T("The four corners","چهار خانه")+'</h2><span class="note">'
+    + T("tap a circle","دایره‌ها را بزن")+"</span></div>"
+    + '<div class="panel" style="text-align:center">'+fitQuadSVG(sc)
+    + '<div class="qlegend">'
+    + '<span><i class="s"></i>'+T("Strength","نقطه‌ی قوت")+"</span>"
+    + '<span><i class="g"></i>'+T("Room to grow","فرصت رشد")+"</span>"
+    + '<span><i class="u"></i>'+T("Skill without pull","مهارت بی‌انگیزه")+"</span>"
+    + '<span><i class="n"></i>'+T("Not for now","فعلاً نه")+"</span></div>"
+    + '<p class="foot">'+T("Across: interest. Up: confidence.","در عرض: علاقه. در ارتفاع: اعتمادبه‌نفس.")+"</p></div>";
+
+  /* 4 · compass */
+  h+='<div class="sec"><h2>'+T("Roughly where you sit","تقریباً کجا ایستاده‌ای")+"</h2></div>"
+    + '<div class="panel" style="text-align:center">'
+    + '<div class="compwrap"><span class="cl t">'+T("Data","داده")+'</span><span class="cl b">'+T("Ideas","ایده")+"</span>"
+    + '<span class="cl s">'+T("People","آدم‌ها")+'</span><span class="cl e">'+T("Things","اشیا")+"</span>"
+    + fitCompassSVG(sc)+"</div>"
+    + '<p class="foot">'+T("An approximate position from the geometry of Holland&rsquo;s hexagon. Prediger&rsquo;s own weights are not used.",
+        "موقعیتِ تقریبی بر پایه‌ی هندسه‌ی شش‌ضلعی هالند؛ وزن‌های دقیقِ مدل پردیجر استفاده نشده است.")+"</p></div>";
+
+  /* 5 · values */
+  h+='<div class="sec"><h2>'+T("What you want from work","از کار چه می‌خواهی")+"</h2></div>"
+    + '<div class="panel" style="text-align:center">'+fitPodiumSVG()
+    + '<div class="vlist">'+F.rank.map(function(k,i){
+        var v=fitVal(k);
+        return '<div class="vrow2'+(F.must[k]?" must":"")+'"><span class="rk">'+N(i+1)+"</span>"
+          + ic(v[1])+"<b>"+T(v[2],v[3])+"</b>"
+          + (F.must[k]? '<span class="mustt">'+T("really matters","واقعاً مهم")+"</span>":"")+"</div>";
+      }).join("")+"</div></div>";
+
+  /* 6 · personality */
+  h+='<div class="sec"><h2>'+T("Five dials","پنج عقربه")+"</h2></div>"
+    + '<div class="panel">'+fitBarsHTML(sc)
+    + '<p class="foot">'+T("No comparison with a population average is shown, because there is no validated Iranian norm for this short form.",
+        "هیچ مقایسه‌ای با میانگینِ جامعه نشان داده نشده، چون نُرمِ معتبرِ ایرانی برای این فرمِ کوتاه در دست نیست.")+"</p></div>";
+
+  /* 7 · where you might shine */
+  h+='<div class="sec"><h2>'+T("Where you might shine","جاهایی که شاید بدرخشی")+'</h2><span class="note">'
+    + T("an interpretation","یک تحلیل")+"</span></div>"
+    + '<p class="foot left" style="margin:0 0 12px">'+T("This is an interpretation, not a fact.","این یک تحلیل است، نه فکتِ قطعی.")+"</p>";
+  var shown={};
+  flat.slice(0,2).forEach(function(k){
+    shown[k] = sc.quad[k]==="grow" ? T("with some practice","با کمی تمرین") : "";
+  });
+  RIA.forEach(function(r){ if(sc.quad[r.k]==="grow" && !(r.k in shown)) shown[r.k]=T("with some practice","با کمی تمرین"); });
+  Object.keys(shown).forEach(function(k){
+    h+='<div class="panel fit-job" style="'+riaVars(k)+'"><div class="jh"><span class="jic">'+ic(FIT_Q.filter(function(q){ return q[0]===k; })[0][1])+"</span>"
+      + "<div><b>"+esc(riaName(k))+"</b>"+(shown[k]?'<span class="tagq">'+shown[k]+"</span>":"")
+      + "<span>"+esc(T(riaOf(k).d,riaOf(k).df))+"</span></div></div>"
+      + '<div class="jobs">'+FIT_JOBS[k].map(function(j){
+          return "<span>"+esc(T(j[0],j[1]))+"</span>"; }).join("")+"</div></div>";
+  });
+  if(flat.slice(0,2).indexOf("A")>-1 && flat.slice(0,2).indexOf("S")>-1)
+    h+='<div class="panel fit-job" style="'+riaVars("A")+'"><div class="jh"><span class="jic">'+ic("grad")+"</span>"
+      + "<div><b>"+T("Art and teaching together","ترکیبِ هنر و آموزش")+"</b><span>"
+      + T("Your two strongest pulls meet here.","دو کششِ اولت همین‌جا به هم می‌رسند.")+"</span></div></div>"
+      + '<div class="jobs"><span>'+T("Creative workshops for children","کارگاه‌های خلاقیتِ کودک")
+      + "</span><span>"+T("Teaching craft","آموزشِ دست‌سازه")
+      + "</span><span>"+T("Illustrated teaching material","محتوای آموزشیِ تصویری")+"</span></div></div>";
+  if(F.rank.slice(0,3).indexOf("ind")>-1 && sc.quad.E==="grow")
+    h+='<div class="panel fit-job" style="'+riaVars("E")+'"><div class="jh"><span class="jic">'+ic("key")+"</span>"
+      + "<div><b>"+T("Something of your own","کسب‌وکارِ شخصی")+"</b><span>"
+      + T("Independence is near the top for you, and the appetite to run something is there — the selling is what needs work.",
+          "استقلال برایت جزو اولی‌هاست و کششِ راه‌انداختن هم هست — چیزی که کار دارد، مهارتِ فروش است.")+"</span></div></div></div>";
+
+  /* 8 · chapter four at a glance */
+  h+='<div class="sec"><h2>'+T("Your week","شرایطِ تو")+"</h2></div><div class=\"panel\"><div class=\"ctxrow\">"
+    + FIT_C.map(function(q){
+        if(q.text) return "";
+        var v=F.ctx[q.id]; if(!v) return "";
+        var o=q.o.filter(function(z){ return z[0]===v; })[0]; if(!o) return "";
+        return '<span class="cchip">'+ic(o[1])+T(o[2],o[3])+"</span>";
+      }).join("")+"</div>"
+    + (F.wish? '<p class="law-d" style="margin:11px 0 0">'+ic("pen")+" "+esc(F.wish)+"</p>" : "")+"</div>";
+
+  /* 9 · buttons */
+  h+='<div class="frow" style="margin-top:18px;flex-wrap:wrap">'
+    + '<button class="btn line sm" data-fcopy="1">'+ic("doc")+T("Copy every answer","کپیِ همه‌ی جواب‌ها")+"</button>"
+    + '<button class="btn ghost sm" data-fagain="1">'+ic("reverse")+T("Take it again","شروعِ دوباره")+"</button>"
+    + '<button class="btn ghost sm" data-fclear="1">'+ic("trash")+T("Delete the result","پاک کردنِ نتیجه")+"</button></div>";
+
+  /* 10 · the small print */
+  h+='<hr class="rule"><p class="foot left">'
+    + T("A tool for thinking about yourself, not a standardised psychometric test. What comes out is an interpretation, not a verdict.",
+        "ابزارِ خودشناسی است، نه آزمونِ استانداردِ روان‌سنجی. نتیجه یک تحلیل است، نه تشخیصِ قطعی.")+"</p>"
+    + '<p class="foot left">'+T("The Persian wording of the personality chapter has not been formally validated.",
+        "ترجمه‌ی فارسیِ فصلِ شخصیت اعتبارسنجیِ رسمی نشده است.")+"</p>"
+    + '<p class="foot left">'+T("Items in chapters 1, 2 and 4 were written for this app and are not copied from SDS, Strong or the WIP. Chapter 3 is Mini-IPIP, which is public domain.",
+        "گویه‌های فصل‌های ۱، ۲ و ۴ اختصاصیِ همین اپ‌اند و از آزمون‌های رسمی (SDS، Strong، WIP) کپی نشده‌اند. گویه‌های فصل ۳ از Mini-IPIP است که مالکیتِ عمومی دارد.")+"</p>"
+    + FIT_SRC.map(function(s){ return '<p class="stcount cite" data-latin dir="ltr">'+esc(s)+"</p>"; }).join("");
+  return h;
+}
+var FIT_SRC=[
+  "J. L. Holland, Making Vocational Choices, 3rd ed. Odessa, FL: PAR, 1997.",
+  "R. V. Dawis and L. H. Lofquist, A Psychological Theory of Work Adjustment. Minneapolis: Univ. of Minnesota Press, 1984.",
+  "R. W. Lent, S. D. Brown, and G. Hackett, \"Toward a unifying social cognitive theory of career and academic interest, choice, and performance,\" J. Vocational Behavior, vol. 45, no. 1, pp. 79-122, 1994.",
+  "M. B. Donnellan, F. L. Oswald, B. M. Baird, and R. E. Lucas, \"The Mini-IPIP scales,\" Psychological Assessment, vol. 18, no. 2, pp. 192-203, 2006, doi:10.1037/1040-3590.18.2.192",
+  "L. R. Goldberg et al., \"The international personality item pool and the future of public-domain personality measures,\" J. Research in Personality, vol. 40, no. 1, pp. 84-96, 2006.",
+  "T. R. Vansickle and D. J. Prediger, \"Locating occupations on Holland's hexagon: Beyond RIASEC,\" J. Vocational Behavior, vol. 40, pp. 111-128, 1992."
+];
+/* the charts are tappable; this row is how you get at the same thing with a
+   keyboard, and it doubles as the key to the letters on them */
+function fitTypeRow(sc){
+  return '<div class="fit-krow">'+RIA.map(function(r){
+    var c=riaCol(r.k);
+    return '<button class="kbtn" data-ftype="'+r.k+'" style="--tc:'+c[0]+';--tl:'+c[1]+'">'
+      + "<i>"+r.k+"</i><b>"+esc(riaName(r.k))+"</b>"
+      + "<span>"+N(sc.interest[r.k].toFixed(1))+" / "+N(sc.confidence[r.k].toFixed(1))+"</span></button>";
+  }).join("")+"</div>";
+}
+function fitTypeSheet(k){
+  var sc=fitScore(), q=FIT_QUAD[sc.quad[k]], c=riaCol(k);
+  var h='<div class="fit-sheet" style="'+riaVars(k)+'">'
+    + '<div class="nums"><div><b>'+N(sc.interest[k].toFixed(1))+"</b><span>"+T("interest","علاقه")+"</span></div>"
+    + '<div><b>'+N(sc.confidence[k].toFixed(1))+"</b><span>"+T("confidence","اعتمادبه‌نفس")+"</span></div></div>"
+    + '<p class="law-d">'+esc(T(riaOf(k).d,riaOf(k).df))+"</p>"
+    + '<div class="alert calm"><div class="alert-h">'+ic("target")+"<b>"+T(q[0],q[1])+"</b></div><p>"+T(q[2],q[3])+"</p></div>"
+    + '<p class="fl">'+T("Where this type tends to find room","این تیپ معمولاً کجا جا باز می‌کند")+"</p>"
+    + '<div class="jobs">'+FIT_JOBS[k].map(function(j){ return "<span>"+esc(T(j[0],j[1]))+"</span>"; }).join("")+"</div></div>";
+  openSheet(riaName(k),h);
+}
+function fitCopyText(){
+  var sc=fitScore(), L=[];
+  L.push(T("Find your fit — ","استعدادیابی — ")+(F.doneAt||today()));
+  L.push(T("Holland code: ","کدِ هالند: ")+fitCodeText(sc.code));
+  L.push("");
+  RIA.forEach(function(r){
+    var qd=FIT_QUAD[sc.quad[r.k]];
+    L.push(r.k+" "+T(r.t,r.tf)+" — "+T("interest ","علاقه ")+sc.interest[r.k]
+      + T(", confidence ","، اعتمادبه‌نفس ")+sc.confidence[r.k]+" — "+T(qd[0],qd[1]));
+  });
+  L.push("");
+  L.push(T("Position: people/things ","موقعیت: آدم‌ها/اشیا ")+sc.vx.toFixed(2)
+    + T(", data/ideas ","، داده/ایده ")+sc.vy.toFixed(2));
+  L.push("");
+  L.push(T("Values, in order:","ارزش‌ها به ترتیب:"));
+  F.rank.forEach(function(k,i){
+    L.push("  "+(i+1)+". "+T(fitVal(k)[2],fitVal(k)[3])+(F.must[k]? T("  (really matters)","  (واقعاً مهم)"):""));
+  });
+  L.push("");
+  L.push(T("Personality (4–20):","شخصیت (۴ تا ۲۰):"));
+  L.push("  E "+sc.big5.E+"   A "+sc.big5.A+"   C "+sc.big5.C+"   O "+sc.big5.O
+    + T("   emotional stability ","   آرامشِ هیجانی ")+sc.stability);
+  L.push("");
+  L.push(T("Raw — chapter 1 (interest, confidence):","خام — فصل ۱ (علاقه، اعتمادبه‌نفس):"));
+  FIT_Q.forEach(function(q,i){
+    var a=F.pad[i];
+    L.push("  "+(i+1)+". ["+q[0]+"] "+T(q[2],q[3])+" = "+(a? a[0]+","+a[1] : "—"));
+  });
+  L.push("");
+  L.push(T("Raw — chapter 3:","خام — فصل ۳:"));
+  FIT_P.forEach(function(p,i){ L.push("  "+(i+1)+". "+p[2]+" = "+(F.ipip[i]||"—")); });
+  L.push("");
+  L.push(T("Raw — chapter 4:","خام — فصل ۴:"));
+  FIT_C.forEach(function(q){
+    if(q.text){ L.push("  "+T(q.q,q.qf)+" = "+(F.wish||"—")); return; }
+    var v=F.ctx[q.id], o=v? q.o.filter(function(z){ return z[0]===v; })[0] : null;
+    L.push("  "+T(q.q,q.qf)+" = "+(o? T(o[2],o[3]) : "—"));
+  });
+  return L.join("\n");
+}
+function fitCopy(){
+  var txt=fitCopyText();
+  function fallback(){
+    openSheet(T("Copy every answer","کپیِ همه‌ی جواب‌ها"),
+      '<p class="law-d">'+T("Select it all and copy.","همه‌اش را انتخاب کن و کپی بگیر.")+"</p>"
+      + '<textarea class="in ta" rows="14" dir="ltr" readonly>'+esc(txt)+"</textarea>");
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(txt).then(function(){ toast(T("Copied","کپی شد")); },fallback);
+    else fallback();
+  }catch(e){ fallback(); }
+}
+function fitConfirmClear(){
+  openSheet(T("Delete the result","پاک کردنِ نتیجه"),
+    '<p class="law-d">'+T("Every answer in this section goes. Your habits and everything else are untouched.",
+        "همه‌ی جواب‌های این بخش می‌روند. عادت‌ها و بقیه‌ی اپ دست‌نخورده می‌مانند.")+"</p>"
+    + '<button class="btn danger wide" data-fclearok="1" style="margin-top:14px">'+T("Delete","پاک کن")+"</button>"
+    + '<button class="btn ghost wide" data-close="1" style="margin-top:9px">'+T("Keep it","بماند")+"</button>");
+}
+
+/* ── moving through it ── */
+function fitAdvance(){
+  /* a beat, so the tap you just made is visible before the screen changes */
+  setTimeout(function(){
+    if(F.phase==="ch1"&&F.i>=FIT_Q.length-1){ F.phase="rev1"; F.i=0; }
+    else if(F.phase==="ch3"&&F.i>=FIT_P.length-1){ F.phase="rev3"; F.i=0; }
+    else if(F.phase==="ch4"&&F.i>=FIT_C.length-1){ F.phase="result"; F.i=0; F.doneAt=today(); }
+    else F.i++;
+    fitSave(); renderFit();
+  },200);
+}
+function fitBack(){
+  if(F.i>0){ F.i--; }
+  else if(F.phase==="ch2"){ F.phase="rev1"; }
+  else if(F.phase==="ch3"){ F.phase="rev2"; }
+  else if(F.phase==="ch4"){ F.phase="rev3"; }
+  else { F.phase="intro"; }
+  fitSave(); renderFit();
+}
+function fitMove(k,dir){
+  var i=F.rank.indexOf(k), j=i+dir;
+  if(i<0||j<0||j>=F.rank.length) return;
+  F.rank.splice(j,0,F.rank.splice(i,1)[0]);
+  fitSave(); renderFit();
+}
+
 /* ─────────── chrome ─────────── */
 var toastTimer=null;
 function toast(msg){
@@ -3648,6 +4664,7 @@ var TABS=[{id:"today",label:"Today",fa:"امروز",icon:"today"},
   {id:"nine",label:"Nine",fa:"نُه عادت",icon:"mountain"},
   {id:"guide",label:"Guide",fa:"راهنما",icon:"guide"},
   {id:"selftest",label:"Self-tests",fa:"خودسنجی",icon:"ruler"},
+  {id:"fit",label:"Find your fit",fa:"استعدادیابی",icon:"target"},
   {id:"settings",label:"Settings",fa:"تنظیمات",icon:"gear"}];
 var view="today";
 function renderTabs(){
@@ -5157,7 +6174,7 @@ function gripDown(e,id){
   var row=e.target.closest(".sc-row"), list=$("#scList");
   if(!row||!list) return;
   e.preventDefault();
-  drag={ el:row, list:list, startY:e.clientY };
+  drag={ el:row, list:list, startY:e.clientY, sel:".sc-row", commit:commitRowOrder };
   row.classList.add("dragging");
   document.addEventListener("pointermove",gripMove,{passive:false});
   document.addEventListener("pointerup",gripUp);
@@ -5169,7 +6186,7 @@ function gripMove(e){
   var y=e.clientY;
   drag.el.style.transform="translateY("+(y-drag.startY)+"px)";
   var r=drag.el.getBoundingClientRect(), mid=r.top+r.height/2;
-  var sibs=$$(".sc-row",drag.list).filter(function(z){ return z!==drag.el; });
+  var sibs=$$(drag.sel,drag.list).filter(function(z){ return z!==drag.el; });
   var target=null;
   for(var i=0;i<sibs.length;i++){
     var sr=sibs[i].getBoundingClientRect();
@@ -5184,16 +6201,34 @@ function gripUp(){
   if(!drag) return;
   drag.el.classList.remove("dragging");
   drag.el.style.transform="";
-  var order=$$(".sc-row",drag.list).map(function(z){ return z.dataset.row; });
+  var order=$$(drag.sel,drag.list).map(function(z){ return z.dataset.row; });
+  var done=drag.commit;
+  document.removeEventListener("pointermove",gripMove);
+  document.removeEventListener("pointerup",gripUp);
+  document.removeEventListener("pointercancel",gripUp);
+  drag=null;
+  done(order);
+}
+/* the value cards borrow the scorecard's drag, which is why gripMove and
+   gripUp take a selector and a commit instead of knowing their own list */
+function fitGripDown(e){
+  var row=e.target.closest(".fit-card"), list=$("#fitRank");
+  if(!row||!list) return;
+  e.preventDefault();
+  drag={ el:row, list:list, startY:e.clientY, sel:".fit-card", commit:function(order){
+    F.rank=order.slice(); fitSave(); renderFit();
+  }};
+  row.classList.add("dragging");
+  document.addEventListener("pointermove",gripMove,{passive:false});
+  document.addEventListener("pointerup",gripUp);
+  document.addEventListener("pointercancel",gripUp);
+}
+function commitRowOrder(order){
   var byId={}; S.scorecard.forEach(function(r){ byId[r.id]=r; });
   var next=[];
   order.forEach(function(id){ if(byId[id]){ next.push(byId[id]); delete byId[id]; } });
   Object.keys(byId).forEach(function(k){ next.push(byId[k]); });
   S.scorecard=next;
-  document.removeEventListener("pointermove",gripMove);
-  document.removeEventListener("pointerup",gripUp);
-  document.removeEventListener("pointercancel",gripUp);
-  drag=null;
   touch(); renderAll();
 }
 function promoteRow(rid){
@@ -6181,6 +7216,7 @@ function renderAll(){
   else if(view==="progress") renderProgress();
   else if(view==="guide") renderGuide();
   else if(view==="selftest") renderSelfTest();
+  else if(view==="fit") renderFit();
   else if(view==="nine") renderNine();
   else if(view==="settings") renderSettings();
   if(S.timer) startTick(); else clearInterval(tmrTick);
@@ -6188,6 +7224,14 @@ function renderAll(){
 }
 
 /* ─────────── events ─────────── */
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t&&t.id==="fitHr"){
+    var q=FIT_C.filter(function(z){ return z.id===t.dataset.fhours; })[0];
+    var out=$("#fitHrOut");
+    if(q&&out){ out.textContent=T(q.o[+t.value][2],q.o[+t.value][3]); faDigits(out); }
+  }
+});
 document.addEventListener("change",function(e){
   var t=e.target;
   if(t&&t.hasAttribute&&t.hasAttribute("data-rtw")){
@@ -6200,10 +7244,14 @@ document.addEventListener("change",function(e){
 document.addEventListener("pointerdown",function(e){
   var g=e.target.closest("[data-grip]");
   if(g) gripDown(e,g.dataset.grip);
+  var fg=e.target.closest("[data-fgrip]");
+  if(fg) fitGripDown(e);
 });
 document.addEventListener("click",function(e){
   var cell=e.target.closest("[data-day]");
   if(cell&&cell.tagName==="I"){ var p=cell.dataset.day.split("|"); return openDay(p[0],p[1]); }
+  var vtx=e.target.closest("[data-ftype]");
+  if(vtx&&vtx.tagName!=="BUTTON") return fitTypeSheet(vtx.dataset.ftype);
   var t=e.target.closest("button"); if(!t) return;
   var d=t.dataset;
 
@@ -6352,6 +7400,70 @@ document.addEventListener("click",function(e){
   }
   if(d.tchart){ var hc1=habit(d.tchart); if(hc1){ hc1.showChart=(hc1.showChart===false); touch(); renderAll(); } return; }
   if(d.tchain){ var hc2=habit(d.tchain); if(hc2){ hc2.showChain=(hc2.showChain===false); touch(); renderAll(); } return; }
+  /* ── find your fit ── */
+  if(d.fgo){
+    if(d.fgo==="start"){ F=fitBlank(); F.phase="ch1"; }
+    else if(d.fgo==="result"){ F.phase="result"; }
+    else if(F.phase==="intro"){ F.phase=Object.keys(F.pad).length<FIT_Q.length ? "ch1" : "ch2"; }
+    fitSave(); renderFit(); return;
+  }
+  if(d.freset){ fitReset(); return; }
+  if(d.fpad){
+    var fp=d.fpad.split("|"), fi=+fp[0];
+    if(fi<0){ F.taught=true; fitSave(); renderFit(); return; }   /* the practice one is not kept */
+    F.pad[fi]=[+fp[1],+fp[2]];
+    fitSave(); renderFit(); fitAdvance(); return;
+  }
+  if(d.fsimp){
+    var fs=d.fsimp.split("|"), si=+fs[0], sn=+fs[2];
+    if(fs[1]==="i"){ fitTmpI=sn; renderFit(); return; }
+    if(fitTmpI==null && !(F.pad[si]&&F.pad[si][0])) { toast(T("Pick the first row too","ردیفِ اول را هم بزن")); return; }
+    F.pad[si]=[ fitTmpI!=null?fitTmpI:F.pad[si][0], sn ];
+    fitTmpI=null; fitSave(); renderFit(); fitAdvance(); return;
+  }
+  if(d.fsimple){ F.simple=!F.simple; fitTmpI=null; fitSave(); renderFit(); return; }
+  if(d.fback){ fitBack(); return; }
+  if(d.fnext){
+    if(d.fnext==="must"){ F.i=1; }
+    else if(d.fnext==="rev1"){ F.phase="ch2"; F.i=0; }
+    else if(d.fnext==="rev2"){ F.phase="ch3"; F.i=0; }
+    else if(d.fnext==="rev3"){ F.phase="ch4"; F.i=0; }
+    fitSave(); renderFit(); return;
+  }
+  if(d.fup){ fitMove(d.fup,-1); return; }
+  if(d.fdn){ fitMove(d.fdn,1); return; }
+  if(d.fmust){ F.must[d.fmust]=!F.must[d.fmust]; fitSave(); renderFit(); return; }
+  if(d.fipip){
+    var pp=d.fipip.split("|");
+    F.ipip[+pp[0]]=+pp[1];
+    fitSave(); renderFit(); fitAdvance(); return;
+  }
+  if(d.fctx){
+    var cc=d.fctx.split("|");
+    F.ctx[cc[0]]=cc[1];
+    fitSave(); renderFit(); fitAdvance(); return;
+  }
+  if(d.fhrok){
+    var hr=$("#fitHr"), qq=FIT_C.filter(function(z){ return z.id===d.fhrok; })[0];
+    if(hr&&qq) F.ctx[qq.id]=qq.o[+hr.value][0];
+    fitSave(); renderFit(); fitAdvance(); return;
+  }
+  if(d.fwish){
+    var wt=$("#fitWish");
+    F.wish=wt? wt.value.trim().slice(0,200) : "";
+    F.phase="result"; F.i=0; F.doneAt=today();
+    fitSave(); renderFit(); window.scrollTo(0,0); return;
+  }
+  if(d.ftype) return fitTypeSheet(d.ftype);
+  if(d.fcopy){ fitCopy(); return; }
+  if(d.fagain){ F=fitBlank(); F.phase="ch1"; fitSave(); renderFit(); window.scrollTo(0,0); return; }
+  if(d.fclear){ fitConfirmClear(); return; }
+  if(d.fclearok){
+    try{ localStorage.removeItem(FIT_KEY); }catch(e){}
+    F=fitBlank(); closeSheet(); renderFit();
+    toast(T("Deleted","پاک شد")); return;
+  }
+
   /* ── the nine habits ── */
   if(d.nacc){
     if(!S.settings.nineOpen) S.settings.nineOpen={};
