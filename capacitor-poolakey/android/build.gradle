@@ -1,12 +1,21 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
+/* Capacitor writes these into the generated project's variables.gradle, but a
+   plugin module is evaluated before anyone can promise they are there, and a
+   missing one fails with "compileSdkVersion is not specified" rather than
+   anything that names the real cause. The fallbacks match Capacitor 7. */
+ext {
+    cpCompileSdk = rootProject.ext.has('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 35
+    cpMinSdk = rootProject.ext.has('minSdkVersion') ? rootProject.ext.minSdkVersion : 23
+    cpAppCompat = rootProject.ext.has('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.7.0'
+}
+
 android {
     namespace "ir.shayesteh.poolakey"
-    compileSdk rootProject.ext.compileSdkVersion
+    compileSdk cpCompileSdk
     defaultConfig {
-        minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
+        minSdkVersion cpMinSdk
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -25,6 +34,6 @@ repositories {
 
 dependencies {
     implementation project(':capacitor-android')
-    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.appcompat:appcompat:$cpAppCompat"
     implementation "com.github.cafebazaar.Poolakey:poolakey:2.3.0"
 }
