@@ -5899,7 +5899,7 @@ function openEditor(id,kind,preset){
   /* every new habit comes through here, so the cap needs checking once */
   if(!id && habitCapHit()){
     closeSheet();
-    toast(T("Three habits is the free limit","سه عادت، سقفِ رایگان است"));
+    toast(capLine());
     if(view!=="habits") go("habits");
     return;
   }
@@ -7753,7 +7753,7 @@ document.addEventListener("click",function(e){
     });
     touch(); closeSheet(); renderAll();
     toast(added ? T(added+" habit"+(added===1?"":"s")+" added", N(added)+" عادت اضافه شد")
-                : (habitCapHit() ? T("Three habits is the free limit","سه عادت، سقفِ رایگان است")
+                : (habitCapHit() ? capLine()
                                  : T("Nothing selected","چیزی انتخاب نشده")));
     return;
   }
@@ -8348,7 +8348,7 @@ function deployed(){
    web build cannot paywall anything even by mistake, because the object it
    would have to find is not there to find. */
 var EDITION = window.Capacitor ? "bazaar" : "free";
-var FREE_HABITS = 3;
+var FREE_HABITS = 5;
 
 /* Bazaar's own terms forbid tying one purchase to one device (clause 6-17), so
    nothing here reads a device id. What Bazaar hands back follows the account,
@@ -8359,6 +8359,9 @@ function isPro(){
 }
 function locked(){ return !isPro(); }
 function habitCapHit(){ return locked() && activeHabits().length >= FREE_HABITS; }
+function capLine(){
+  return T(FREE_HABITS+" habits is the free limit", N(FREE_HABITS)+" عادت، سقفِ رایگان است");
+}
 
 /* one wall, used everywhere, so the price is stated in exactly one voice */
 function proWall(title, why){
@@ -8375,7 +8378,7 @@ function proBuy(){
 }
 function habitWallHTML(){
   if(!habitCapHit()) return "";
-  return proWall(T("Three habits is the free limit","سه عادت، سقفِ رایگان است"),
+  return proWall(capLine(),
     T("You are keeping "+activeHabits().length+". Unlock to add as many as you like, and to open the self-tests and the fit profile.",
       "الان "+N(activeHabits().length)+" عادت داری. با باز کردن، هر تعداد که خواستی اضافه کن و خودسنجی و استعدادیابی هم باز می‌شود."));
 }
