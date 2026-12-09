@@ -174,9 +174,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 .fit-pad{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:8px;
   max-width:340px;margin:0 auto}
 .fit-pad .ax{display:flex;font-size:10.5px;color:var(--muted);line-height:1.3}
-.fit-pad .ax.y{flex-direction:column;justify-content:space-between;align-items:flex-end;
+.fit-pad .ax-y{flex-direction:column;justify-content:space-between;align-items:flex-end;
   text-align:end;max-width:56px;padding-block:2px}
-.fit-pad .ax.x{grid-column:2;width:100%;justify-content:space-between;padding-top:2px}
+.fit-pad .ax-x{grid-column:2;width:100%;justify-content:space-between;padding-top:2px}
 .fit-pad .ax span{white-space:nowrap}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:5px;
   aspect-ratio:1;min-width:240px;min-height:240px}
@@ -189,6 +189,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .n5{min-height:48px;border:0;border-radius:13px;cursor:pointer;font-family:var(--f-mono);font-size:15px;
   background:var(--surface-2);color:var(--ink-2);box-shadow:0 3px 0 var(--lipn)}
 .n5.on{background:var(--grad-primary);color:#fff;box-shadow:0 3px 0 var(--edge-primary)}
+.btn:disabled{opacity:.42;cursor:default;box-shadow:none;transform:none;filter:saturate(.5)}
 .fit-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
 .fit-nav .cnt{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .fit-faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -289,13 +290,13 @@ button,input,textarea,select{font:inherit;color:inherit}
   background:var(--surface-2);border-radius:999px;padding:6px 11px}
 .cchip svg{width:14px;height:14px;color:var(--teal)}
 .fit-krow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
-.kbtn{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;text-align:start;
+.kbtn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:44px;cursor:pointer;text-align:start;
   padding:8px 10px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2);
   color:var(--ink);font-family:inherit}
 .kbtn i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:7px;
   background:var(--tc);color:#fff;font-style:normal;font-size:11px;font-weight:700}
 .kbtn b{flex:1;font-size:11.5px;font-weight:600}
-.kbtn span{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);flex:none}
+.kbtn span{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);flex:none;margin-inline-start:auto}
 .fit-who{margin-top:4px}
 .fit-who .wh{margin:0 0 7px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
   font-family:var(--f-mono);color:var(--muted)}
@@ -4304,20 +4305,45 @@ function fitHexSVG(sc,opts){
   return s+"</svg>";
 }
 function fitQuadSVG(sc){
+  /* fa reads right to left, like the answer pad: interest grows to the left */
+  var fa=isFa(), fx=function(x){ return fa?220-x:x; }, rx=function(x){ return fa?130-x:x; };
   var s='<svg class="fit-quad" viewBox="0 0 220 220" role="img" aria-label="'
     + esc(T("Interest against confidence","علاقه در برابرِ اعتمادبه‌نفس"))+'">'
-    + '<rect x="110" y="20" width="90" height="90" fill="color-mix(in srgb,var(--green) 10%,transparent)"/>'
-    + '<rect x="110" y="110" width="90" height="90" fill="color-mix(in srgb,var(--amber) 11%,transparent)"/>'
-    + '<rect x="20" y="20" width="90" height="90" fill="color-mix(in srgb,var(--indigo) 8%,transparent)"/>'
+    + '<rect x="'+rx(110)+'" y="20" width="90" height="90" fill="color-mix(in srgb,var(--green) 10%,transparent)"/>'
+    + '<rect x="'+rx(110)+'" y="110" width="90" height="90" fill="color-mix(in srgb,var(--amber) 11%,transparent)"/>'
+    + '<rect x="'+rx(20)+'" y="20" width="90" height="90" fill="color-mix(in srgb,var(--indigo) 8%,transparent)"/>'
     + '<line x1="20" y1="110" x2="200" y2="110" stroke="var(--line)" stroke-width="1.5"/>'
     + '<line x1="110" y1="20" x2="110" y2="200" stroke="var(--line)" stroke-width="1.5"/>'
     + '<rect x="20" y="20" width="180" height="180" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+  /* equal scores land on the same spot; see the cluster pass below */
+  var pts=[];
   RIA.forEach(function(r){
-    var i=sc.interest[r.k], c=sc.confidence[r.k], col=riaCol(r.k);
-    var x=20+(Math.max(1,i)-1)/4*180, y=200-(Math.max(1,c)-1)/4*180;
-    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="13" fill="'+col[1]+'" stroke="'+col[0]+'" stroke-width="2.5"/>'
-      + '<text x="'+x.toFixed(1)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+col[0]+'">'+r.k+"</text>"
-      + '<circle class="hit" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="17" fill="transparent" data-ftype="'+r.k+'"/>';
+    var i=sc.interest[r.k], c=sc.confidence[r.k];
+    pts.push({k:r.k, x:fx(20+(Math.max(1,i)-1)/4*180), y:200-(Math.max(1,c)-1)/4*180});
+  });
+  /* circles that touch form one cluster; each cluster becomes a small ring
+     around its own centre, so a tie reads as a tie and nothing hides */
+  var par=pts.map(function(_,i){ return i; });
+  var root=function(i){ while(par[i]!==i) i=par[i]=par[par[i]]; return i; };
+  for(var m=0;m<pts.length;m++) for(var n=m+1;n<pts.length;n++)
+    if(Math.hypot(pts[n].x-pts[m].x,pts[n].y-pts[m].y)<27) par[root(n)]=root(m);
+  var groups={};
+  pts.forEach(function(p,i){ var r=root(i); (groups[r]=groups[r]||[]).push(p); });
+  Object.keys(groups).forEach(function(key){
+    var g=groups[key]; if(g.length<2) return;
+    var cx=0, cy=0; g.forEach(function(p){ cx+=p.x; cy+=p.y; }); cx/=g.length; cy/=g.length;
+    var rad=14/Math.sin(Math.PI/g.length);
+    cx=Math.min(193-rad,Math.max(27+rad,cx)); cy=Math.min(193-rad,Math.max(27+rad,cy));
+    g.forEach(function(p,n){
+      var ang=-Math.PI/2+n*2*Math.PI/g.length;
+      p.x=cx+rad*Math.cos(ang); p.y=cy+rad*Math.sin(ang);
+    });
+  });
+  pts.forEach(function(p){
+    var col=riaCol(p.k), x=p.x.toFixed(1), y=p.y.toFixed(1);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+col[1]+'" stroke="'+col[0]+'" stroke-width="2.5"/>'
+      + '<text x="'+x+'" y="'+(p.y+4.5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+col[0]+'">'+p.k+"</text>"
+      + '<circle class="hit" cx="'+x+'" cy="'+y+'" r="13" fill="transparent" data-ftype="'+p.k+'"/>';
   });
   return s+"</svg>";
 }
@@ -4395,7 +4421,7 @@ function fitIntro(){
 var fitTmpI=null;
 function fitPadHTML(idx,q,sample){
   var k=q[0], cols=[1,2,3,4,5];
-  if(LANG==="fa") cols=[5,4,3,2,1];
+  /* no flip for fa: the rtl grid already mirrors the columns */
   var cur=sample?null:F.pad[idx];
   var g="";
   for(var c=5;c>=1;c--){
@@ -4405,13 +4431,13 @@ function fitPadHTML(idx,q,sample){
       var a=((i+c-2)/8*0.5+0.06).toFixed(3);
       g+='<button type="button" class="pcell'+(on?" on":"")+'" style="--a:'+a+'"'
         + ' data-fpad="'+idx+"|"+i+"|"+c+'" aria-pressed="'+(on?"true":"false")
-        + '" aria-label="'+esc(T("like ","علاقه ")+i+T(", can do ","، توان ")+c)+'"></button>';
+        + '" aria-label="'+esc(T("like ","علاقه ")+N(i)+T(", can do ","، توان ")+N(c))+'"></button>';
     }
   }
   return '<div class="fit-pad" style="'+riaVars(k)+'">'
-    + '<div class="ax y"><span>'+T("I could","از پسش برمی‌آیم")+"</span><span>"+T("not sure","مطمئن نیستم")+"</span></div>"
+    + '<div class="ax ax-y"><span>'+T("I could","از پسش برمی‌آیم")+"</span><span>"+T("not sure","مطمئن نیستم")+"</span></div>"
     + '<div class="pgrid">'+g+"</div>"
-    + '<div class="ax x"><span>'+T("meh","بی‌تفاوت")+"</span><span>"+T("love it","عاشقشم")+"</span></div></div>";
+    + '<div class="ax ax-x"><span>'+T("meh","بی‌تفاوت")+"</span><span>"+T("love it","عاشقشم")+"</span></div></div>";
 }
 function fitSimpleHTML(idx){
   var cur=F.pad[idx]||[null,null];
