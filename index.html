@@ -296,6 +296,28 @@ button,input,textarea,select{font:inherit;color:inherit}
   background:var(--tc);color:#fff;font-style:normal;font-size:11px;font-weight:700}
 .kbtn b{flex:1;font-size:11.5px;font-weight:600}
 .kbtn span{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);flex:none}
+.fit-who{margin-top:4px}
+.fit-who .wh{margin:0 0 7px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  font-family:var(--f-mono);color:var(--muted)}
+.wchip{display:inline-flex;flex-direction:column;gap:1px;background:var(--surface-2);border-radius:11px;
+  padding:7px 11px;margin:0 6px 6px 0;margin-inline:0 6px;font-size:10.5px;color:var(--muted)}
+.wchip b{font-size:12.5px;color:var(--ink)}
+.fit-path{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border-radius:16px;
+  padding:12px;margin-bottom:9px;border:1px solid var(--line-soft);box-shadow:0 3px 0 var(--lipn)}
+.fit-path .rank{font-family:var(--f-mono);font-size:12px;color:var(--muted);flex:none;margin-top:10px}
+.fit-path .pic{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;
+  background:var(--tg);color:#fff}
+.fit-path .pic svg{width:20px;height:20px}
+.fit-path .pb{flex:1;min-width:0}
+.fit-path .pb b{display:block;font-size:14.5px;color:var(--ink)}
+.fit-path .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.fit-path .tags i{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;color:#fff;
+  font-style:normal;font-size:10px;font-weight:700;flex:none}
+.fit-path .tags span{font-size:10.5px;color:var(--ink-2);background:var(--surface-2);
+  border-radius:999px;padding:3px 9px}
+.fit-path .warn{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font-size:11px;
+  line-height:1.6;color:var(--amber)}
+.fit-path .warn svg{width:13px;height:13px;flex:none;margin-top:2px}
 .fit-sheet .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
 .fit-sheet .nums>div{background:var(--surface-2);border-radius:14px;padding:12px;text-align:center}
 .fit-sheet .nums b{display:block;font-family:var(--f-disp);font-size:26px;color:var(--tc)}
@@ -4533,6 +4555,149 @@ function fitReveal(which){
     + '<div class="fit-mapcard" style="margin-top:16px">'+fitRoad(fitChIndex())+"</div>";
 }
 
+
+/* ── people whose work lives in each territory ──
+   An illustration, not a result: none of them sat this test and nothing here
+   claims to know their scores. What is being said is only that their working
+   life happened in the same part of the map. */
+var FIT_WHO={
+  R:[["James Dyson","جیمز دایسون","engineer and inventor","مهندس و مخترع"],
+     ["Jacques Cousteau","ژاک کوستو","explorer and film-maker","کاوشگر دریا و فیلم‌ساز"],
+     ["Ali Daei","علی دایی","footballer","فوتبالیست"],
+     ["Henry Ford","هنری فورد","industrialist","صنعت‌گر"]],
+  I:[["Maryam Mirzakhani","مریم میرزاخانی","mathematician","ریاضی‌دان"],
+     ["Marie Curie","ماری کوری","physicist and chemist","فیزیک‌دان و شیمی‌دان"],
+     ["Avicenna","ابن‌سینا","physician and philosopher","پزشک و فیلسوف"],
+     ["Richard Feynman","ریچارد فاینمن","physicist","فیزیک‌دان"]],
+  A:[["Mahmoud Farshchian","محمود فرشچیان","miniature painter","نگارگر"],
+     ["Forough Farrokhzad","فروغ فرخزاد","poet and film-maker","شاعر و فیلم‌ساز"],
+     ["Abbas Kiarostami","عباس کیارستمی","film-maker","فیلم‌ساز"],
+     ["Frida Kahlo","فریدا کالو","painter","نقاش"]],
+  S:[["Maria Montessori","ماریا مونته‌سوری","physician and educator","پزشک و مربی"],
+     ["Mohammad Gharib","محمد قریب","paediatrician and teacher","پزشکِ کودکان و استاد"],
+     ["Anne Sullivan","آن سالیوان","teacher","معلم"],
+     ["Fred Rogers","فرد راجرز","children's broadcaster","مجریِ برنامهٔ کودک"]],
+  E:[["Steve Jobs","استیو جابز","founder","بنیان‌گذار"],
+     ["Oprah Winfrey","اپرا وینفری","broadcaster and founder","مجری و بنیان‌گذار"],
+     ["Coco Chanel","کوکو شانل","designer and founder","طراح و بنیان‌گذار"],
+     ["Richard Branson","ریچارد برنسون","founder","بنیان‌گذار"]],
+  C:[["Katherine Johnson","کاترین جانسون","NASA mathematician","ریاضی‌دانِ ناسا"],
+     ["Florence Nightingale","فلورانس نایتینگل","nurse and statistician","پرستار و آمارگر"],
+     ["Melvil Dewey","ملویل دیویی","librarian","کتاب‌دار"],
+     ["Warren Buffett","وارن بافت","investor","سرمایه‌گذار"]]
+};
+
+/* ── paths, scored against everything you answered ──
+   Each one declares the types it draws on, the values it tends to pay, and
+   what it asks of your week. The reasons printed under a path are generated
+   from the match itself, so the app can never claim a fit it did not find. */
+var FIT_PATH=[
+  {k:"teachart", ic:"grad",      t:["S","A"], v:["rel","ach"], indep:0, home:0, solo:0, sell:0,
+   en:"Teaching art to children",      fa:"آموزشِ هنر به کودکان"},
+  {k:"kinder",   ic:"users",     t:["S"],     v:["rel","cond"],indep:-1,home:0, solo:0, sell:0,
+   en:"Kindergarten or preschool",     fa:"مربیِ مهد و پیش‌دبستان"},
+  {k:"workshop", ic:"sparkle",   t:["S","E"], v:["ind","ach"], indep:1, home:0, solo:0, sell:1,
+   en:"Running your own workshops",    fa:"برگزاریِ کارگاه‌های خودت"},
+  {k:"studio",   ic:"home",      t:["E","S"], v:["ind","ach"], indep:1, home:0, solo:0, sell:1,
+   en:"Opening a small studio or school", fa:"راه‌اندازیِ آموزشگاه یا کارگاه"},
+  {k:"illus",    ic:"palette",   t:["A"],     v:["ind","ach"], indep:1, home:1, solo:1, sell:1,
+   en:"Children's book illustration",  fa:"تصویرگریِ کتابِ کودک"},
+  {k:"graphic",  ic:"doc",       t:["A","C"], v:["cond","ach"],indep:0, home:1, solo:1, sell:0,
+   en:"Graphic design",                fa:"طراحیِ گرافیک"},
+  {k:"craft",    ic:"box",       t:["R","A"], v:["ind","ach"], indep:1, home:1, solo:1, sell:1,
+   en:"Making and selling handmade work", fa:"ساخت و فروشِ دست‌سازه"},
+  {k:"pottery",  ic:"plant",     t:["R","A"], v:["ind","ach"], indep:1, home:1, solo:1, sell:1,
+   en:"Pottery or leatherwork",        fa:"سفالگری یا چرم‌دوزی"},
+  {k:"mural",    ic:"feather",   t:["A","R"], v:["rec","ind"], indep:1, home:0, solo:0, sell:1,
+   en:"Murals and public work",        fa:"دیوارنگاری و کارِ شهری"},
+  {k:"content",  ic:"book",      t:["I","A"], v:["ach","ind"], indep:1, home:1, solo:1, sell:0,
+   en:"Making educational material",   fa:"تولیدِ محتوای آموزشی"},
+  {k:"curric",   ic:"layers",    t:["I","C"], v:["ach","sup"], indep:-1,home:0, solo:0, sell:0,
+   en:"Curriculum and programme design", fa:"طراحیِ برنامهٔ درسی"},
+  {k:"research", ic:"target",    t:["I"],     v:["ach","sup"], indep:-1,home:0, solo:1, sell:0,
+   en:"Education research",            fa:"پژوهشِ آموزشی"},
+  {k:"shop",     ic:"globe",     t:["E","C"], v:["ind","cond"],indep:1, home:1, solo:1, sell:1,
+   en:"An online shop of your own",    fa:"فروشگاهِ آنلاینِ خودت"},
+  {k:"admin",    ic:"calin",     t:["C","S"], v:["cond","sup"],indep:-1,home:0, solo:0, sell:0,
+   en:"Running a school office",       fa:"مدیریتِ اداریِ آموزشگاه"},
+  {k:"books",    ic:"calc",      t:["C"],     v:["cond","sup"],indep:0, home:1, solo:1, sell:0,
+   en:"Bookkeeping for small businesses", fa:"حسابداریِ کسب‌وکارهای کوچک"},
+  {k:"garden",   ic:"leaf",      t:["R"],     v:["ind","cond"],indep:1, home:0, solo:1, sell:0,
+   en:"Gardening and plant work",      fa:"باغبانی و کارِ گیاه"},
+  {k:"family",   ic:"heart",     t:["S","A"], v:["rel","rec"], indep:1, home:1, solo:0, sell:1,
+   en:"Family and parent-child workshops", fa:"کارگاه‌های خانواده و کودک"},
+  {k:"adult",    ic:"chat",      t:["S","E"], v:["rec","ach"], indep:0, home:0, solo:0, sell:0,
+   en:"Teaching adults",               fa:"آموزشِ بزرگسالان"}
+];
+
+/* The score is explainable on purpose: every point it adds, it can name. */
+function fitRankPaths(sc){
+  var top3=F.rank.slice(0,3);
+  var boss=F.ctx.boss, where=F.ctx.where, alone=F.ctx.alone, sell=F.ctx.sell;
+  var out=FIT_PATH.map(function(p){
+    var s=0, why=[], warn=[];
+    p.t.forEach(function(k){ s+=sc.interest[k]||1; });
+    s=s/p.t.length;                       /* an average, so a two-type path is not punished */
+    var strong=p.t.filter(function(k){ return (sc.interest[k]||0)>=3.5; });
+    if(strong.length) why.push(strong.map(riaName).join(T(" and "," و ")));
+    var vals=p.v.filter(function(v){ return top3.indexOf(v)>-1; });
+    vals.forEach(function(v){ s+=1.4; why.push(T(fitVal(v)[2],fitVal(v)[3])); });
+    if(boss==="own"||boss==="partner"){ if(p.indep===1){ s+=1; why.push(T("on your own","مستقل")); }
+      else if(p.indep===-1) s-=0.8; }
+    else if(boss==="job"){ if(p.indep===-1){ s+=1; why.push(T("employed","کارمندی")); }
+      else if(p.indep===1) s-=0.8; }
+    if(where==="home"&&p.home){ s+=0.8; why.push(T("from home","از خانه")); }
+    if(where==="out"&&p.home) s-=0.5;
+    if(alone==="solo"&&p.solo){ s+=0.5; why.push(T("mostly alone","بیشتر تنها")); }
+    if(alone==="group"&&p.solo) s-=0.5;
+    if(p.sell){
+      if(sell==="hard"||sell==="veryhard"){ s-=1; warn.push(T("needs selling, which you called hard","به فروش نیاز دارد، و گفتی برایت سخت است")); }
+      else if(sell==="easy") s+=0.6;
+    }
+    /* a path leaning on a type you like but do not back yourself on is still
+       worth showing — it just gets told on it */
+    var grow=p.t.filter(function(k){ return sc.quad[k]==="grow"; });
+    if(grow.length) warn.push(T("leans on "+grow.map(riaName).join(", ")+", where the confidence is the missing part",
+      "به "+grow.map(riaName).join("، ")+" تکیه دارد، جایی که چیزِ کم همان اعتمادبه‌نفس است"));
+    return { p:p, s:s, why:why, warn:warn };
+  });
+  out.sort(function(a,b){ return b.s-a.s; });
+  out=out.slice(0,5);
+  /* the confidence note is about the type, not the path, so it is worth
+     saying once and is noise on all five */
+  var said={};
+  out.forEach(function(r){
+    r.warn=r.warn.filter(function(w){ if(said[w]) return false; said[w]=true; return true; });
+  });
+  return out;
+}
+function fitPathsHTML(sc){
+  var list=fitRankPaths(sc);
+  var h='<div class="sec"><h2>'+T("Paths that line up with your answers","مسیرهایی که با جواب‌هایت می‌خوانند")
+    + '</h2><span class="note">'+T("ranked","به ترتیب")+"</span></div>"
+    + '<p class="foot left" style="margin:0 0 12px">'
+    + T("Scored against everything you answered — the types, the values you ranked, and what your week allows. Each one says why it is here.",
+        "بر اساسِ همه‌ی چیزی که جواب دادی سنجیده شده — تیپ‌ها، ترتیبی که به ارزش‌ها دادی، و چیزی که هفته‌ات اجازه می‌دهد. هر کدام می‌گوید چرا اینجاست.")+"</p>";
+  list.forEach(function(r,i){
+    var k=r.p.t[0];
+    h+='<div class="fit-path" style="'+riaVars(k)+'"><span class="rank">'+N(i+1)+"</span>"
+      + '<span class="pic">'+ic(r.p.ic)+"</span>"
+      + '<div class="pb"><b>'+esc(T(r.p.en,r.p.fa))+"</b>"
+      + '<div class="tags">'+r.p.t.map(function(z){
+          return '<i style="background:'+riaCol(z)[0]+'">'+z+"</i>"; }).join("")
+      + r.why.map(function(w){ return "<span>"+esc(w)+"</span>"; }).join("")+"</div>"
+      + r.warn.map(function(w){ return '<p class="warn">'+ic("urge")+esc(w)+"</p>"; }).join("")
+      + "</div></div>";
+  });
+  return h;
+}
+function fitWhoHTML(k){
+  return '<div class="fit-who"><p class="wh">'+T("Work that lives here","کارهایی که در این قلمرو بوده‌اند")+"</p>"
+    + FIT_WHO[k].map(function(w){
+        return '<span class="wchip"><b>'+esc(T(w[0],w[1]))+"</b>"+esc(T(w[2],w[3]))+"</span>";
+      }).join("")+"</div>";
+}
+
 /* ── the dashboard ── */
 var FIT_QUAD={
   strength:["Strength","نقطه‌ی قوت","You like it and you back yourself","دوستش داری و از پسش برمی‌آیی"],
@@ -4607,9 +4772,11 @@ function fitResult(){
         "هیچ مقایسه‌ای با میانگینِ جامعه نشان داده نشده، چون نُرمِ معتبرِ ایرانی برای این فرمِ کوتاه در دست نیست.")+"</p></div>";
 
   /* 7 · where you might shine */
-  h+='<div class="sec"><h2>'+T("Where you might shine","جاهایی که شاید بدرخشی")+'</h2><span class="note">'
+  h+='<div class="sec"><h2>'+T("Your strongest territories","قلمروهای اصلیِ تو")+'</h2><span class="note">'
     + T("an interpretation","یک تحلیل")+"</span></div>"
-    + '<p class="foot left" style="margin:0 0 12px">'+T("This is an interpretation, not a fact.","این یک تحلیل است، نه فکتِ قطعی.")+"</p>";
+    + '<p class="foot left" style="margin:0 0 12px">'
+    + T("This is an interpretation, not a fact. The names are people whose working life happened in the same territory &mdash; none of them sat this test and nothing here claims to know their scores.",
+        "این یک تحلیل است، نه فکتِ قطعی. آن نام‌ها کسانی‌اند که کارشان در همین قلمرو بوده &mdash; هیچ‌کدام این آزمون را نداده‌اند و اینجا ادعایی دربارهٔ نمره‌شان نیست.")+"</p>";
   var shown={};
   flat.slice(0,2).forEach(function(k){
     shown[k] = sc.quad[k]==="grow" ? T("with some practice","با کمی تمرین") : "";
@@ -4619,21 +4786,20 @@ function fitResult(){
     h+='<div class="panel fit-job" style="'+riaVars(k)+'"><div class="jh"><span class="jic">'+ic(FIT_Q.filter(function(q){ return q[0]===k; })[0][1])+"</span>"
       + "<div><b>"+esc(riaName(k))+"</b>"+(shown[k]?'<span class="tagq">'+shown[k]+"</span>":"")
       + "<span>"+esc(T(riaOf(k).d,riaOf(k).df))+"</span></div></div>"
-      + '<div class="jobs">'+FIT_JOBS[k].map(function(j){
-          return "<span>"+esc(T(j[0],j[1]))+"</span>"; }).join("")+"</div></div>";
+      + fitWhoHTML(k)+"</div>";
   });
   if(flat.slice(0,2).indexOf("A")>-1 && flat.slice(0,2).indexOf("S")>-1)
     h+='<div class="panel fit-job" style="'+riaVars("A")+'"><div class="jh"><span class="jic">'+ic("grad")+"</span>"
       + "<div><b>"+T("Art and teaching together","ترکیبِ هنر و آموزش")+"</b><span>"
       + T("Your two strongest pulls meet here.","دو کششِ اولت همین‌جا به هم می‌رسند.")+"</span></div></div>"
-      + '<div class="jobs"><span>'+T("Creative workshops for children","کارگاه‌های خلاقیتِ کودک")
-      + "</span><span>"+T("Teaching craft","آموزشِ دست‌سازه")
-      + "</span><span>"+T("Illustrated teaching material","محتوای آموزشیِ تصویری")+"</span></div></div>";
+      + "</div>";
   if(F.rank.slice(0,3).indexOf("ind")>-1 && sc.quad.E==="grow")
     h+='<div class="panel fit-job" style="'+riaVars("E")+'"><div class="jh"><span class="jic">'+ic("key")+"</span>"
       + "<div><b>"+T("Something of your own","کسب‌وکارِ شخصی")+"</b><span>"
       + T("Independence is near the top for you, and the appetite to run something is there — the selling is what needs work.",
           "استقلال برایت جزو اولی‌هاست و کششِ راه‌انداختن هم هست — چیزی که کار دارد، مهارتِ فروش است.")+"</span></div></div></div>";
+
+  h+=fitPathsHTML(sc);
 
   /* 8 · chapter four at a glance */
   h+='<div class="sec"><h2>'+T("Your week","شرایطِ تو")+"</h2></div><div class=\"panel\"><div class=\"ctxrow\">"
