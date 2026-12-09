@@ -706,6 +706,12 @@ button,input,textarea,select{font:inherit;color:inherit}
 .dotmark{width:7px;height:7px;border-radius:50%;background:var(--hg,var(--grad-good));flex:none;
   display:inline-block;margin-left:6px;vertical-align:middle}
 .mini-r{display:flex;align-items:center;gap:12px;padding:12px 13px}
+.plan-t{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);flex:none;
+  min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.sec-btn{width:100%;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;text-align:start}
+.sec-btn .note{display:inline-flex;align-items:center;gap:5px}
+.sec-btn svg{width:13px;height:13px;transition:transform .18s}
+.sec-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .dot{width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;position:relative;
   overflow:hidden}
 .dot.build{background:var(--grad-good);color:#fff}
@@ -5729,46 +5735,50 @@ function openTimer(hid){
 
 /* ─────────── HABITS ─────────── */
 function renderHabits(){
-  var h='<div class="mast"><p class="eyebrow">'+T("Your system","سیستمِ تو")+'</p><h1>'+T("Habits","عادت‌ها")+'</h1>'
-    + tip(2,'<p class="sub">'+T("You don&rsquo;t rise to your goals; you fall to your systems.",
-        "تو به سطحِ اهدافت بالا نمی‌روی؛ به سطحِ سیستم‌هایت سقوط می‌کنی.")+"</p>")+"</div>";
+  var h='<div class="mast"><h1>'+T("Habits","عادت‌ها")+"</h1></div>";
   var act=activeHabits();
   if(!act.length){
     h+='<div class="empty"><div class="q">'+T("What would that person do daily?","آن آدم هر روز چه کار می‌کند؟")+'</div>'
       + "<p>"+T("One habit at a time. The editor walks you through the four laws &mdash; or their inversions if you are breaking one.",
           "هر بار یک عادت. ویرایشگر دستت را می‌گیرد و از چهار قانون ردت می‌کند &mdash; یا از وارونه‌هایشان، اگر داری یکی را ترک می‌کنی.")+"</p></div>";
   } else {
-    var build=act.filter(function(x){ return x.kind!=="break"; });
-    var brk=act.filter(function(x){ return x.kind==="break"; });
-    if(build.length) h+='<div class="sec"><h2>'+T("Building","در حال ساخت")+'</h2></div>'+build.map(miniCard).join("");
-    if(brk.length) h+='<div class="sec"><h2>'+T("Breaking","در حال ترک")+'</h2></div>'+brk.map(miniCard).join("");
+    /* one line per time the thing actually happens, read top to bottom like a
+       day. A habit with two slots is two lines, because that is two events. */
+    var d=today(), plan=[], later=[], brk=[];
+    act.forEach(function(x){
+      if(x.kind==="break"){ brk.push(x); return; }
+      if(!scheduled(x,d)){ later.push({x:x, t:"", note:rhythmText(x)}); return; }
+      var ss=slotsForDate(x,d);
+      if(ss.length) ss.forEach(function(sl){ plan.push({x:x, t:sl.time||"", note:sl.label||""}); });
+      else plan.push({x:x, t:"", note:isTask(x)?rhythmText(x):""});
+    });
+    /* no time means no place in the order, so those sink to the bottom */
+    plan.sort(function(a,b){
+      if(a.t===b.t) return 0;
+      if(!a.t) return 1;
+      if(!b.t) return -1;
+      return a.t<b.t ? -1 : 1;
+    });
+    if(plan.length) h+=plan.map(planRow).join("");
+    else h+='<p class="hint" style="margin:0">'+T("Nothing is scheduled for today.","برای امروز چیزی برنامه‌ریزی نشده.")+"</p>";
+    if(later.length) h+='<div class="sec"><h2>'+T("Other days","روزهای دیگر")+'</h2></div>'+later.map(planRow).join("");
+    if(brk.length) h+='<div class="sec"><h2>'+T("Breaking","در حال ترک")+'</h2></div>'
+      + brk.map(function(x){ return planRow({x:x, t:"", note:""}); }).join("");
   }
   var arch=S.habits.filter(function(x){ return x.archived; });
-  if(arch.length) h+='<div class="sec"><h2>'+T("Retired","بازنشسته")+'</h2></div>'+arch.map(miniCard).join("");
+  if(arch.length) h+='<div class="sec"><h2>'+T("Retired","بازنشسته")+'</h2></div>'
+    + arch.map(function(x){ return planRow({x:x, t:"", note:rhythmText(x)}); }).join("");
   setHTML($("#sc-habits"), h + scorecardHTML());
 }
-function miniCard(x){
-  var isBreak=x.kind==="break", open=detailsOpen(x);
-  var bits=[rhythmText(x)];
-  if(x.minutesTarget) bits.push(T(x.minutesTarget+" min", x.minutesTarget+" دقیقه"));
-  var c=consistency(x); if(c!==null) bits.push(c+"%");
-  bits.push(T("<b>"+streak(x)+"</b> streak","زنجیره <b>"+streak(x)+"</b>"));
-  var detail="";
-  if(open){
-    var groups=fullDetail(x).map(function(g){
-      return '<div class="detail-g"><div class="detail-h">'+ic(LAWIC[g[1]])+esc(g[0])+"</div>"
-        + g[2].map(function(r){ return '<dl class="detail-r"><dt>'+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd></dl>"; }).join("")+"</div>";
-    }).join("");
-    if(!groups) groups='<p class="dline">'+T("No tactics written yet.","هنوز تاکتیکی ننوشته‌ای.")+"</p>";
-    detail='<div class="detail">'+(identText(x)?'<div class="ident" style="margin:0 0 11px">'+esc(identText(x))+"</div>":"")+groups+"</div>";
-  }
+function planRow(r){
+  var x=r.x;
   return '<article class="mini" style="'+habVars(x)+'"><div class="mini-r">'
+    + '<span class="plan-t">'+(r.t?esc(hhmm(r.t)):"\u2014")+"</span>"
     + '<span class="dot" style="background:'+habGrad(x)+';color:#fff">'+ic(habIcon(x))+"</span>"
     + '<div class="mini-b"><div class="mini-n">'+esc(x.name)+"</div>"
-    + '<div class="mini-m"><span>'+bits.join("</span><span>")+"</span></div></div>"
-    + '<button class="iconbtn" data-det="'+x.id+'" aria-pressed="'+open+'" aria-label="'+esc(T("Details","جزئیات"))+'">'+ic(open?"eyeoff":"eye")+"</button>"
+    + (r.note? '<div class="mini-m"><span>'+esc(r.note)+"</span></div>" : "")+"</div>"
     + '<button class="iconbtn" data-cog="'+x.id+'" aria-label="'+esc(T("Options","گزینه‌ها"))+'">'+ic("gear")+"</button>"
-    + "</div>"+detail+"</article>";
+    + "</div></article>";
 }
 function openCog(hid){
   var x=habit(hid); if(!x) return;
@@ -6513,9 +6523,13 @@ function scorecardHTML(){
   syncScorecard();
   var plus=0,minus=0,neut=0;
   S.scorecard.forEach(function(r){ if(r.rating==="+")plus++; else if(r.rating==="-")minus++; else if(r.rating==="=")neut++; });
-  var h='<hr class="rule"><div class="sec"><h2>'+T("The day&rsquo;s scorecard","کارنامهٔ روز")+"</h2>"
-    + '<span class="note">'+T("Tactic 1.1","تاکتیک ۱٫۱")+"</span></div>"
-    + tip(2,'<p class="sub">'+T("You cannot change a habit you have not noticed. Drag the rows into the order your day actually runs, then judge nothing until it is all down.",
+  var scClosed = !(S.settings.guideOpen&&S.settings.guideOpen.__scorecard);
+  var h='<hr class="rule">'
+    + '<button type="button" class="sec sec-btn" data-tguide="__scorecard" aria-expanded="'+(!scClosed)+'">'
+    + "<h2>"+T("The day&rsquo;s scorecard","کارنامهٔ روز")+"</h2>"
+    + '<span class="note">'+T("Tactic 1.1","تاکتیک ۱٫۱")+CHEV+"</span></button>";
+  if(scClosed) return h;
+  h+=tip(2,'<p class="sub">'+T("You cannot change a habit you have not noticed. Drag the rows into the order your day actually runs, then judge nothing until it is all down.",
         "عادتی را که ندیده‌ای نمی‌توانی عوض کنی. سطرها را بکش و به همان ترتیبی بچین که روزت واقعاً می‌گذرد، و تا همه‌اش پایین نیامده، قضاوت نکن.")+"</p>")
     + '<div class="sc-add"><input id="scNew" placeholder="'+esc(T("Wake up","بیدار شدن"))+'" aria-label="'+esc(T("Add a row","افزودن سطر"))+'">'
     + '<button class="btn primary" data-scadd="1" aria-label="'+esc(T("Add","افزودن"))+'">'+ic("plus")+"</button></div>";
