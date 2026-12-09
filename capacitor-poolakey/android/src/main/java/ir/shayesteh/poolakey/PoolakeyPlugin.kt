@@ -10,7 +10,9 @@ import ir.cafebazaar.poolakey.Connection
 import ir.cafebazaar.poolakey.Payment
 import ir.cafebazaar.poolakey.config.PaymentConfiguration
 import ir.cafebazaar.poolakey.config.SecurityCheck
+import ir.cafebazaar.poolakey.entity.PurchaseState
 import ir.cafebazaar.poolakey.request.PurchaseRequest
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The page is one HTML file with no bundler, so this plugin ships no
@@ -19,7 +21,11 @@ import ir.cafebazaar.poolakey.request.PurchaseRequest
  *
  * Nothing here reads a device id. Bazaar's contract forbids tying one purchase
  * to one device, and a household with two phones should see one subscription.
- * What Bazaar returns about the signed-in account is the whole answer.
+ * What Bazaar says about the signed-in account is the whole answer.
+ *
+ * The signatures below come from Poolakey's own source, not from its wiki:
+ * the wiki still documents a requestCode that PurchaseRequest has not carried
+ * for some versions.
  */
 @CapacitorPlugin(name = "Poolakey")
 class PoolakeyPlugin : Plugin() {
@@ -32,7 +38,7 @@ class PoolakeyPlugin : Plugin() {
     fun connect(call: PluginCall) {
         val rsaKey = call.getString("rsaKey").orEmpty()
         if (rsaKey.isBlank()) {
-            // better a named refusal than a security check that silently passes
+            // a named refusal beats a security check that quietly passes
             call.reject("no-rsa-key")
             return
         }
@@ -45,19 +51,29 @@ class PoolakeyPlugin : Plugin() {
         )
         val p = Payment(context = context, config = config)
         payment = p
+
+        // the service can reconnect later and call back a second time, and a
+        // PluginCall may only be answered once
+        val answered = AtomicBoolean(false)
         activity.runOnUiThread {
             connection = p.connect {
-                connectionSucceed { call.resolve(JSObject().put("connected", true)) }
+                connectionSucceed {
+                    if (answered.compareAndSet(false, true)) {
+                        call.resolve(JSObject().put("connected", true))
+                    }
+                }
                 connectionFailed { throwable ->
                     connection = null
-                    call.reject(throwable.message ?: "connection-failed")
+                    if (answered.compareAndSet(false, true)) {
+                        call.reject(throwable.message ?: "connection-failed")
+                    }
                 }
                 disconnected { connection = null }
             }
         }
     }
 
-    /** subscribe({ productId }) → { purchased: true, token, payload } */
+    /** subscribe({ productId }) → { purchased, canceled, token, productId } */
     @PluginMethod
     fun subscribe(call: PluginCall) {
         val p = payment
@@ -65,28 +81,38 @@ class PoolakeyPlugin : Plugin() {
         if (p == null) { call.reject("not-connected"); return }
         if (productId.isBlank()) { call.reject("no-product-id"); return }
 
-        val request = PurchaseRequest(
-            productId = productId,
-            requestCode = REQUEST_CODE,
-            payload = "",
-            dynamicPriceToken = null
-        )
+        val request = PurchaseRequest(productId = productId)
+        val answered = AtomicBoolean(false)
         activity.runOnUiThread {
             p.subscribeProduct(
                 registry = activity.activityResultRegistry,
                 request = request
             ) {
-                failedToBeginFlow { throwable -> call.reject(throwable.message ?: "flow-failed") }
-                purchaseSucceed { entity ->
-                    call.resolve(
-                        JSObject()
-                            .put("purchased", true)
-                            .put("token", entity.purchaseToken)
-                            .put("productId", entity.productId)
-                    )
+                failedToBeginFlow { throwable ->
+                    if (answered.compareAndSet(false, true)) {
+                        call.reject(throwable.message ?: "flow-failed")
+                    }
                 }
-                purchaseCanceled { call.resolve(JSObject().put("purchased", false).put("canceled", true)) }
-                purchaseFailed { throwable -> call.reject(throwable.message ?: "purchase-failed") }
+                purchaseSucceed { info ->
+                    if (answered.compareAndSet(false, true)) {
+                        call.resolve(
+                            JSObject()
+                                .put("purchased", true)
+                                .put("token", info.purchaseToken)
+                                .put("productId", info.productId)
+                        )
+                    }
+                }
+                purchaseCanceled {
+                    if (answered.compareAndSet(false, true)) {
+                        call.resolve(JSObject().put("purchased", false).put("canceled", true))
+                    }
+                }
+                purchaseFailed { throwable ->
+                    if (answered.compareAndSet(false, true)) {
+                        call.reject(throwable.message ?: "purchase-failed")
+                    }
+                }
             }
         }
     }
@@ -96,6 +122,8 @@ class PoolakeyPlugin : Plugin() {
      *
      * This is the one that matters on every launch: it is how a second phone,
      * or the same phone after a reinstall, learns the account already paid.
+     * Refunded rows are dropped - Bazaar returns them, and a refund is not a
+     * subscription.
      */
     @PluginMethod
     fun querySubscriptions(call: PluginCall) {
@@ -104,7 +132,9 @@ class PoolakeyPlugin : Plugin() {
         p.getSubscribedProducts {
             querySucceed { products ->
                 val ids = JSArray()
-                products.forEach { ids.put(it.productId) }
+                products
+                    .filter { it.purchaseState == PurchaseState.PURCHASED }
+                    .forEach { ids.put(it.productId) }
                 call.resolve(JSObject().put("productIds", ids))
             }
             queryFailed { throwable -> call.reject(throwable.message ?: "query-failed") }
@@ -115,9 +145,5 @@ class PoolakeyPlugin : Plugin() {
         connection?.disconnect()
         connection = null
         super.handleOnDestroy()
-    }
-
-    private companion object {
-        const val REQUEST_CODE = 6173
     }
 }
