@@ -52,6 +52,11 @@ jobs:
       - name: Copy the web assets in
         run: npx cap sync android
 
+      - name: Give it the app's own icon
+        run: |
+          python3 -m pip install --quiet --upgrade pillow
+          python3 tools/android-icons.py
+
       - name: Name and number the build
         # versionCode has to rise with every upload Bazaar accepts, and the run
         # number is the only counter that never goes backwards here.
