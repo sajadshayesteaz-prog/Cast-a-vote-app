@@ -1,0 +1,109 @@
+name: Android APK
+
+# The web app is the repo root. This builds the same files into an APK for
+# Cafe Bazaar. Nothing here touches what GitHub Pages serves.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - "*.webmanifest"
+      - "*.png"
+      - capacitor.config.json
+      - package.json
+      - .github/workflows/android.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Collect the web assets
+        # Capacitor copies webDir wholesale, so it gets its own folder rather
+        # than the repo root, which also holds node_modules and the gradle tree.
+        run: |
+          mkdir -p www
+          cp index.html sw.js www/
+          cp ./*.webmanifest www/
+          cp ./*.png www/
+          ls -la www
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Create the Android project
+        run: npx cap add android
+
+      - name: Copy the web assets in
+        run: npx cap sync android
+
+      - name: Name and number the build
+        # versionCode has to rise with every upload Bazaar accepts, and the run
+        # number is the only counter that never goes backwards here.
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i "s|<string name=\"app_name\">[^<]*</string>|<string name=\"app_name\">یک رأی بینداز</string>|" android/app/src/main/res/values/strings.xml
+          sed -i "s|<string name=\"title_activity_main\">[^<]*</string>|<string name=\"title_activity_main\">یک رأی بینداز</string>|" android/app/src/main/res/values/strings.xml
+          grep -E "versionCode|versionName" android/app/build.gradle
+          cat android/app/src/main/res/values/strings.xml
+
+      - name: Build the debug APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cast-a-vote-debug-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # ── the signed build, once the four secrets exist ────────────────────
+      - name: Is there a signing key?
+        id: key
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "have=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=no" >> "$GITHUB_OUTPUT"
+            echo "No ANDROID_KEYSTORE_BASE64 secret, so only the debug APK was built."
+          fi
+
+      - name: Restore the keystore
+        if: steps.key.outputs.have == 'yes'
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
+
+      - name: Sign the release build
+        if: steps.key.outputs.have == 'yes'
+        run: python3 tools/add-signing.py
+
+      - name: Build the release APK
+        if: steps.key.outputs.have == 'yes'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: cd android && ./gradlew assembleRelease --no-daemon
+
+      - name: Upload the release APK
+        if: steps.key.outputs.have == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cast-a-vote-release-${{ github.run_number }}
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+{
+  "appId": "ir.shayesteh.castavote",
+  "appName": "Cast a Vote",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

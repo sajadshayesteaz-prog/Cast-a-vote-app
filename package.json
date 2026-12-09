@@ -1,0 +1,11 @@
+{
+  "name": "cast-a-vote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for the Cast a Vote habit tracker.",
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}

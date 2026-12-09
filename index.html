@@ -8314,7 +8314,9 @@ function installManifest(){
 }
 function registerSW(){
   try{
-    if(!deployed() || !("serviceWorker" in navigator)) return;
+    /* inside the APK every asset is already local, so a worker would only
+       add a cache that can serve yesterday's build after an update */
+    if(!deployed() || window.Capacitor || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }catch(e){}
 }
