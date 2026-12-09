@@ -138,6 +138,18 @@ button,input,textarea,select{font:inherit;color:inherit}
 .sc-ic svg.lu,.tac-ic svg.lu,.loop-s svg.lu{stroke-width:1.85}
 #defs{position:absolute;width:0;height:0;overflow:hidden}
 
+/* a reading of a score, set apart from the number it reads */
+.interp{background:var(--surface-2);border-radius:14px;padding:12px 13px;margin-top:11px;
+  border-inline-start:3px solid var(--teal)}
+.interp b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  font-family:var(--f-mono);color:var(--teal);margin-bottom:6px}
+.interp p{margin:0;font-size:13px;line-height:1.8;color:var(--ink-2)}
+.facdef{margin:4px 0 13px;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.sthead-line{font-size:14px;line-height:1.8;color:var(--ink-2);margin:0 0 16px}
+.fit-bar{position:relative}
+.fit-restart{position:absolute;top:-4px;inset-inline-end:0;padding:5px 10px;font-size:11px;min-height:0}
+.fit-bar .t{padding-inline-end:84px}
+
 /* ── find your fit ── */
 :root{--wash-fit:color-mix(in srgb,var(--teal) 20%,transparent)}
 .fit-mapcard{text-align:center}
@@ -162,9 +174,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 .fit-pad{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:8px;
   max-width:340px;margin:0 auto}
 .fit-pad .ax{display:flex;font-size:10.5px;color:var(--muted);line-height:1.3}
-.fit-pad .ax-y{flex-direction:column;justify-content:space-between;align-items:flex-end;
+.fit-pad .ax.y{flex-direction:column;justify-content:space-between;align-items:flex-end;
   text-align:end;max-width:56px;padding-block:2px}
-.fit-pad .ax-x{grid-column:2;width:100%;justify-content:space-between;padding-top:2px}
+.fit-pad .ax.x{grid-column:2;width:100%;justify-content:space-between;padding-top:2px}
 .fit-pad .ax span{white-space:nowrap}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:5px;
   aspect-ratio:1;min-width:240px;min-height:240px}
@@ -177,7 +189,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .n5{min-height:48px;border:0;border-radius:13px;cursor:pointer;font-family:var(--f-mono);font-size:15px;
   background:var(--surface-2);color:var(--ink-2);box-shadow:0 3px 0 var(--lipn)}
 .n5.on{background:var(--grad-primary);color:#fff;box-shadow:0 3px 0 var(--edge-primary)}
-.btn:disabled{opacity:.42;cursor:default;box-shadow:none;transform:none;filter:saturate(.5)}
 .fit-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
 .fit-nav .cnt{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .fit-faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -278,13 +289,13 @@ button,input,textarea,select{font:inherit;color:inherit}
   background:var(--surface-2);border-radius:999px;padding:6px 11px}
 .cchip svg{width:14px;height:14px;color:var(--teal)}
 .fit-krow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
-.kbtn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:44px;cursor:pointer;text-align:start;
+.kbtn{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;text-align:start;
   padding:8px 10px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2);
   color:var(--ink);font-family:inherit}
 .kbtn i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:7px;
   background:var(--tc);color:#fff;font-style:normal;font-size:11px;font-weight:700}
 .kbtn b{flex:1;font-size:11.5px;font-weight:600}
-.kbtn span{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);flex:none;margin-inline-start:auto}
+.kbtn span{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);flex:none}
 .fit-sheet .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
 .fit-sheet .nums>div{background:var(--surface-2);border-radius:14px;padding:12px;text-align:center}
 .fit-sheet .nums b{display:block;font-family:var(--f-disp);font-size:26px;color:var(--tc)}
@@ -2981,12 +2992,137 @@ function stAttemptById(id){
   return null;
 }
 
+
+/* ═══════════ what the numbers mean ═══════════
+   A score with no reading attached is a number the person has to interpret
+   themselves, which is the one thing they came here for help with. Each
+   scale gets three readings — low, middle, high — written as a description
+   of a way of being, never as a verdict and never as something to fix.
+
+   Thresholds differ by instrument because the instruments do: the BFI-2 is
+   read against its own midpoint, the SCS against Neff's published bands. */
+function stBand3(v,lo,hi){ return v<lo ? "lo" : (v<=hi ? "mid" : "hi"); }
+
+var INTERP_BFI={
+  E:{ lo:["Quiet suits you. You come back to yourself alone rather than in company, and you would rather have a few close people than a wide circle. Long social stretches cost you something to recover from.",
+          "سکوت به تو می‌آید. تنهایی بازت می‌گرداند به خودت، نه شلوغی، و چند آدمِ نزدیک را به یک دایره‌ی بزرگ ترجیح می‌دهی. جمع‌های طولانی چیزی از تو می‌گیرند که بعد باید جبرانش کنی."],
+      mid:["You move between the two. Company lifts you and so does quiet, and which one you need depends more on the day than on your nature.",
+           "بین این دو در رفت‌وآمدی. هم جمع بالا می‌آوردت، هم تنهایی، و اینکه کدام را لازم داری بیشتر به حال‌وروزِ آن روز بستگی دارد تا به ذاتت."],
+      hi:["People give you energy rather than spend it. You speak up without much hesitation and a room with others in it is usually where you work best.",
+          "آدم‌ها به تو انرژی می‌دهند، نه اینکه بگیرند. بی‌تعارف حرفت را می‌زنی و معمولاً جایی بهتر کار می‌کنی که کسی هم آنجا باشد."] },
+  A:{ lo:["You say the thing plainly and you do not soften it much. Disagreement does not frighten you, and you hold your ground where others would smooth it over — which reads as honest to some people and as hard to others.",
+          "حرف را سرراست می‌زنی و خیلی نرمش نمی‌کنی. اختلاف‌نظر نمی‌ترساندت و جایی که دیگران ماست‌مالی می‌کنند تو می‌ایستی — بعضی‌ها اسمش را صداقت می‌گذارند و بعضی‌ها خشکی."],
+      mid:["You give ground when it is worth it and hold it when it is not. Neither the peacemaker nor the one who pushes.",
+           "جایی که می‌ارزد کوتاه می‌آیی و جایی که نمی‌ارزد نه. نه آن آدمِ صلح‌کُن، نه آنی که هُل می‌دهد."],
+      hi:["You assume good faith first and you would rather fix a relationship than win an argument. The cost is that your own objection arrives late, sometimes after you have already agreed.",
+          "اول حسنِ نیت فرض می‌کنی و ترجیح می‌دهی رابطه را درست کنی تا بحث را ببری. هزینه‌اش این است که اعتراضِ خودت دیر می‌رسد، گاهی وقتی که قبلاً قبول کرده‌ای."] },
+  C:{ lo:["You work in bursts rather than to a plan, and the order of things matters less to you than getting to them. Deadlines tend to do the organising that a system would otherwise do.",
+          "جهشی کار می‌کنی نه طبقِ برنامه، و ترتیبِ کارها برایت کم‌اهمیت‌تر از خودِ رسیدن به آن‌هاست. آن نظمی که یک سیستم باید بدهد، معمولاً مهلت‌ها می‌دهند."],
+      mid:["You plan enough to not be caught out, and leave enough slack to not be trapped by the plan.",
+           "آن‌قدر برنامه می‌ریزی که غافلگیر نشوی، و آن‌قدر فضا می‌گذاری که خودِ برنامه زمین‌گیرت نکند."],
+      hi:["You finish what you start and you keep your surroundings in order. The risk at this end is that a plan becomes something to obey rather than to use, and rest starts to feel like a failure.",
+          "چیزی را که شروع می‌کنی تمام می‌کنی و دوروبَرت مرتب است. خطرِ این سر این است که برنامه از ابزار تبدیل شود به ارباب، و استراحت کم‌کم حسِ شکست بدهد."] },
+  N:{ lo:["Pressure does not move you much and you come back quickly after it does. The thing to watch at this end is not noticing a strain until it has been there a while.",
+          "فشار خیلی تکانت نمی‌دهد و وقتی هم بدهد زود برمی‌گردی. چیزی که در این سر باید حواست باشد این است که فشار را دیر می‌فهمی، وقتی که مدتی هست."],
+      mid:["Things reach you and then pass. You feel the weather without living in it.",
+           "اتفاق‌ها به تو می‌رسند و بعد رد می‌شوند. هوا را حس می‌کنی ولی داخلش زندگی نمی‌کنی."],
+      hi:["You feel things sharply and early — worry arrives before the problem does, and a low mood can take up more room than its cause. This is a sensitivity, not a flaw, and it is the single scale here most worth talking to someone about if it is making life smaller.",
+          "تیز و زود حس می‌کنی — نگرانی قبل از خودِ مشکل می‌رسد، و یک حالِ بد می‌تواند جای بیشتری از دلیلش بگیرد. این حساسیت است، نه نقص؛ و تنها مقیاسی در این صفحه است که اگر دارد زندگی را تنگ می‌کند، ارزشِ حرف‌زدن با یک آدمِ متخصص را دارد."] },
+  O:{ lo:["You trust what has been tried. The concrete and the familiar are where you are strongest, and novelty has to earn its place before you give it time.",
+          "به چیزی که امتحان پس داده اعتماد داری. در امرِ عینی و آشنا قوی‌تری، و تازگی باید جایش را ثابت کند تا بهش وقت بدهی."],
+      mid:["You will try the new thing if there is a reason, and you will drop it without regret if there is not.",
+           "اگر دلیلی باشد چیزِ تازه را امتحان می‌کنی، و اگر نباشد بی‌افسوس کنارش می‌گذاری."],
+      hi:["Ideas and the unfamiliar pull at you. You see connections before you can justify them, and the risk is a shelf of half-opened doors rather than one walked through.",
+          "ایده و ناآشنا می‌کشدت. ربط‌ها را زودتر از آنکه بتوانی توجیهشان کنی می‌بینی، و خطرش قفسه‌ای است پر از درهای نیمه‌باز به جای یکی که از آن رد شده باشی."] }
+};
+/* facets get a definition rather than three readings: what the number counts
+   is more useful here than another paragraph about where it sits */
+var INTERP_FACET={
+  E1:["How much you seek company out, rather than how well you do in it.","اینکه چقدر خودت سراغِ جمع می‌روی، نه اینکه در جمع چطوری."],
+  E2:["Speaking first, taking the lead, saying the unpopular thing.","اول حرف زدن، هدایت را به دست گرفتن، حرفِ ناخوشایند را گفتن."],
+  E3:["Physical pace and liveliness, not mood.","سرعت و سرزندگیِ بدنی، نه خُلق."],
+  A1:["Being moved by what happens to other people.","اینکه آنچه بر سرِ دیگران می‌آید تکانت می‌دهد."],
+  A2:["Courtesy and restraint, especially under provocation.","ادب و خویشتن‌داری، مخصوصاً وقتی تحریک شده‌ای."],
+  A3:["Assuming people mean well until shown otherwise.","فرضِ حسنِ نیت تا وقتی خلافش ثابت شود."],
+  C1:["Keeping physical and mental order — lists, places, plans.","نگه‌داشتنِ نظمِ بیرونی و ذهنی — فهرست، جا، برنامه."],
+  C2:["Finishing. The gap between intending and done.","تمام کردن. فاصله‌ی بینِ قصد و انجام."],
+  C3:["Keeping your word to other people.","پایبندی به قولی که به دیگران داده‌ای."],
+  N1:["Worry that arrives ahead of the thing worried about.","نگرانی‌ای که زودتر از خودِ موضوع می‌رسد."],
+  N2:["How far down a low mood goes and how long it stays.","اینکه یک حالِ بد تا کجا پایین می‌رود و چقدر می‌ماند."],
+  N3:["How fast feeling turns over — irritation, swings, flare-ups.","اینکه حال چقدر تند عوض می‌شود — دلخوری، نوسان، جرقه."],
+  O1:["Being absorbed by beauty — art, music, landscape.","غرق شدن در زیبایی — هنر، موسیقی، منظره."],
+  O2:["Playing with ideas for their own sake.","بازی با ایده‌ها، فقط به خاطرِ خودشان."],
+  O3:["Picturing what is not in front of you.","تصور کردنِ چیزی که جلوی چشمت نیست."]
+};
+var INTERP_SCS={
+  SK:{ hi:["When you fail, you can speak to yourself the way you would to a friend in the same spot.",
+           "وقتی کم می‌آوری، می‌توانی با خودت همان‌طور حرف بزنی که با دوستی در همان وضعیت."],
+       lo:["Comfort is something you give others more easily than yourself. The warmth is available; it just does not point inward.",
+           "دلداری را راحت‌تر به دیگران می‌دهی تا به خودت. آن مهربانی هست؛ فقط رو به درون نمی‌چرخد."] },
+  SJ:{ hi:["A harsh inner judge. A high number here means MORE self-criticism, not less — this subscale is counted in reverse before it joins the total.",
+           "یک قاضیِ سخت‌گیر در درون. عددِ بالا اینجا یعنی انتقادِ بیشتر از خود، نه کمتر — این زیرمقیاس پیش از ورود به نمره‌ی کل معکوس می‌شود."],
+       lo:["Your mistakes do not turn into a case against you.","اشتباه‌هایت تبدیل به پرونده‌ای علیه خودت نمی‌شوند."] },
+  CH:{ hi:["You can see your own difficulty as part of being a person, not as proof that something is wrong with you specifically.",
+           "سختیِ خودت را بخشی از آدم بودن می‌بینی، نه مدرکی بر اینکه مشکل از شخصِ توست."],
+       lo:["Trouble tends to feel like yours alone — as if everyone else got the instructions.",
+           "گرفتاری حس می‌شود مالِ تو و فقط تو — انگار بقیه دستورالعمل را گرفته‌اند و تو نه."] },
+  I:{  hi:["Feeling cut off exactly when things are hard. A high number here means MORE isolation; it is reversed before the total.",
+           "حسِ بریدگی دقیقاً وقتی که اوضاع سخت است. عددِ بالا اینجا یعنی انزوای بیشتر؛ پیش از نمره‌ی کل معکوس می‌شود."],
+       lo:["Hard times do not automatically send you away from people.","روزهای سخت خودبه‌خود از آدم‌ها دورت نمی‌کنند."] },
+  M:{  hi:["You can hold a painful feeling and look at it without being carried off by it.",
+           "می‌توانی یک حسِ دردناک را نگه داری و نگاهش کنی بی‌آنکه با خودش ببردت."],
+       lo:["Feelings tend to be either pushed away or fallen into, with not much room in between.",
+           "حس‌ها یا پس زده می‌شوند یا در آن‌ها می‌افتی، و وسطِ این دو جای زیادی نیست."] },
+  OI:{ hi:["One bad thing colours the whole picture. A high number here means MORE over-identification; it is reversed before the total.",
+           "یک اتفاقِ بد رنگِ کلِ تصویر را عوض می‌کند. عددِ بالا اینجا یعنی همانندسازیِ بیشتر؛ پیش از نمره‌ی کل معکوس می‌شود."],
+       lo:["A setback stays the size it actually is.","یک شکست به همان اندازه‌ای می‌ماند که واقعاً هست."] }
+};
+var INTERP_SCS_TOT={
+  lo:["In Neff's lower band. On a hard day the voice you turn on yourself is probably rougher than the one you would use on anyone else. The six subscales below show where it comes from — usually it is one or two of them, not all six.",
+      "در دامنه‌ی پایینِ نف. در یک روزِ سخت، لحنی که با خودت داری احتمالاً از لحنی که با هر کسِ دیگری داری خشن‌تر است. شش زیرمقیاسِ پایین نشان می‌دهد از کجا می‌آید — معمولاً یکی دوتاشان، نه هر شش‌تا."],
+  mid:["In Neff's middle band. Self-compassion is available to you and it is not automatic; which one shows up depends on the day and on how tired you are.",
+       "در دامنه‌ی میانیِ نف. شفقت به خود برایت در دسترس هست ولی خودکار نیست؛ اینکه کدام‌شان بیاید به آن روز و به میزانِ خستگی‌ات بستگی دارد."],
+  hi:["In Neff's upper band. You tend to treat your own failures as something that happens to people, which is most of what this scale is measuring.",
+      "در دامنه‌ی بالای نف. شکست‌های خودت را چیزی می‌بینی که برای آدم‌ها پیش می‌آید، و همین بیشترِ چیزی است که این مقیاس می‌سنجد."]
+};
+var INTERP_PPS={
+  lo:["Putting things off is not a pattern for you. What you plan tends to get started near when you planned it.",
+      "به تعویق انداختن برایت الگو نیست. چیزی که برنامه می‌ریزی، تقریباً سرِ همان وقت شروع می‌شود."],
+  mid:["You delay some things and not others. That is the ordinary case, and the useful question is which things — not how much.",
+       "بعضی چیزها را عقب می‌اندازی و بعضی را نه. حالتِ معمول همین است، و سؤالِ به‌دردبخور این است که کدام چیزها — نه چقدر."],
+  hi:["Delay is a pattern rather than an accident. This scale does not say why; the Start tab is built for the usual reason, which is that beginning costs more than continuing.",
+      "تعویق اینجا الگوست، نه اتفاق. این مقیاس نمی‌گوید چرا؛ تبِ شروع برای همان دلیلِ معمول ساخته شده: اینکه شروع‌کردن گران‌تر از ادامه‌دادن است."]
+};
+
+/* the one-breath summary at the top of a result: the highest and the lowest,
+   named, so the page starts with a sentence instead of a table */
+function stHeadlineText(a){
+  var pairs=[];
+  if(a.instrument==="bfi2") ST.bfi2.domains.forEach(function(d){
+    pairs.push([T(d.en,d.fa), a.scores.domains[d.key]]); });
+  else if(a.instrument==="scs") ST.scs.subs.forEach(function(s){
+    pairs.push([T(s.en,s.fa), a.scores.subs[s.key]]); });
+  else return "";
+  pairs.sort(function(x,y){ return y[1]-x[1]; });
+  var top=pairs[0], bot=pairs[pairs.length-1];
+  if(top[1]===bot[1]) return T("Everything here landed at the same level, which usually means the scale was answered evenly rather than that you are evenly made.",
+    "همه‌چیز اینجا روی یک سطح نشست، که معمولاً یعنی طیف یک‌دست جواب داده شده، نه اینکه تو یک‌دست ساخته شده‌ای.");
+  return T("Highest: ","بالاترین: ")+"<b>"+esc(top[0])+"</b> ("+N(top[1])+"). "
+    + T("Lowest: ","پایین‌ترین: ")+"<b>"+esc(bot[0])+"</b> ("+N(bot[1])+").";
+}
+function interpBox(title,body){
+  return '<div class="interp"><b>'+title+"</b><p>"+body+"</p></div>";
+}
+
 function stResultHTML(){
   var a=stAttemptById(stView.id) || stLatest(stView.key);
   if(!a) return stHomeHTML();
   var inst=ST[a.instrument];
   var h='<div class="mast"><p class="eyebrow">'+esc(fullJalali(a.date))+"</p>"
     + "<h1>"+esc(stName(a.instrument))+"</h1></div>";
+
+  var head=stHeadlineText(a);
+  if(head) h+='<p class="sthead-line">'+head+"</p>";
 
   if(a.note==="baseline") h+='<p class="stcaveat" style="margin-top:0">'
     + T("First attempt, corrected after a scale mix-up.","اولین تلاش؛ پس از اشتباهِ جهتِ مقیاس اصلاح شد.")+"</p>";
@@ -3007,12 +3143,15 @@ function stResultHTML(){
       h+='<div class="panel"><div class="strow2"><h3>'+esc(T(d.en,d.fa))+"</h3>"
         + '<span class="stv">'+N(v)+'</span></div>'
         + stBar(v,stNorm(d.en))
-        + '<p class="stcount">'+esc(stSide(v))+"</p>";
+        + '<p class="stcount">'+esc(stSide(v))+"</p>"
+        + interpBox(T("What this tends to look like","این معمولاً چه شکلی است"),
+            esc(T.apply(null, INTERP_BFI[d.key][stBand3(v,2.75,3.25)])));
       d.facets.forEach(function(f){
         var fv=a.scores.facets[f.key];
         h+='<div class="stfac"><span>'+esc(T(f.en,f.fa))+"</span>"
           + '<span class="stv sm">'+N(fv)+"</span></div>"
-          + stBar(fv,stNorm(d.key+" "+f.en),true);
+          + stBar(fv,stNorm(d.key+" "+f.en),true)
+          + '<p class="facdef">'+esc(T.apply(null, INTERP_FACET[f.key]))+"</p>";
       });
       h+="</div>";
     });
@@ -3024,7 +3163,9 @@ function stResultHTML(){
     var tot=a.scores.total;
     h+='<div class="panel"><div class="strow2"><h3>'+T("Total","کل")+"</h3>"
       + '<span class="stv">'+N(tot)+"</span></div>"+stBar(tot,null)
-      + '<p class="stcount">'+esc(stBand(tot))+"</p></div>";
+      + '<p class="stcount">'+esc(stBand(tot))+"</p>"
+      + interpBox(T("Reading the total","خواندنِ نمره‌ی کل"),
+          esc(T.apply(null, INTERP_SCS_TOT[stBand3(tot,2.5,3.5)])))+"</div>";
     h+='<div class="panel"><h3>'+T("Subscales","زیرمقیاس‌ها")+"</h3>"
       + '<p class="stcount" style="margin-bottom:10px">'
       + T("Raw means. The three marked ones are reversed before they enter the total.",
@@ -3033,7 +3174,8 @@ function stResultHTML(){
       var v=a.scores.subs[sb.key];
       h+='<div class="stfac"><span>'+esc(T(sb.en,sb.fa))
         + (sb.neg?' <em class="stneg">'+T("reversed","معکوس")+"</em>":"")+"</span>"
-        + '<span class="stv sm">'+N(v)+"</span></div>"+stBar(v,null,true);
+        + '<span class="stv sm">'+N(v)+"</span></div>"+stBar(v,null,true)
+        + '<p class="facdef">'+esc(T.apply(null, INTERP_SCS[sb.key][v>=3?"hi":"lo"]))+"</p>";
     });
     h+="</div>";
   }
@@ -3046,7 +3188,9 @@ function stResultHTML(){
       + '<p class="stcount">'+T("The mark on the bar is the scale midpoint, 3.","نشانه‌ی روی میله، میانه‌ی طیف است: ۳.")+"</p>"
       + '<p class="stcount" style="margin-top:6px">'
       + T("This instrument has no published cut-off, so no label is given.",
-          "این آزمون نقطه‌ی برشِ منتشرشده ندارد، پس برچسبی هم نمی‌گیرد.")+"</p></div>";
+          "این آزمون نقطه‌ی برشِ منتشرشده ندارد، پس برچسبی هم نمی‌گیرد.")+"</p>"
+      + interpBox(T("What this tends to look like","این معمولاً چه شکلی است"),
+          esc(T.apply(null, INTERP_PPS[stBand3(a.scores.mean,2.5,3.5)])))+"</div>";
   }
 
   h+='<div class="row" style="margin-top:4px;flex-wrap:wrap">'
@@ -4090,7 +4234,9 @@ function fitBar(){
   var pct=Math.round(Math.min(1,fitDone(Math.min(ch,3))/c.n)*100);
   return '<div class="fit-bar"><div class="t"><b>'+T(c.t,c.tf)+"</b><span>"
     + T("chapter ","فصلِ ")+N(Math.min(ch,3)+1)+T(" of 4"," از ۴")+" &middot; ~"+N(fitRemainMin())+T(" min"," دقیقه")+"</span></div>"
-    + '<div class="rail"><i style="width:'+pct+'%"></i></div></div>';
+    + '<div class="rail"><i style="width:'+pct+'%"></i></div>'
+    + '<button class="btn ghost sm fit-restart" data-frestart="1">'+ic("reverse")
+    + T("Start over","از اول")+"</button></div>";
 }
 function fitFace(n,on){
   var mouth=["M8 16.2Q12 12.6 16 16.2","M8 15.6Q12 13.8 16 15.6","M8 15h8",
@@ -4136,45 +4282,20 @@ function fitHexSVG(sc,opts){
   return s+"</svg>";
 }
 function fitQuadSVG(sc){
-  /* fa reads right to left, like the answer pad: interest grows to the left */
-  var fa=isFa(), fx=function(x){ return fa?220-x:x; }, rx=function(x){ return fa?130-x:x; };
   var s='<svg class="fit-quad" viewBox="0 0 220 220" role="img" aria-label="'
     + esc(T("Interest against confidence","علاقه در برابرِ اعتمادبه‌نفس"))+'">'
-    + '<rect x="'+rx(110)+'" y="20" width="90" height="90" fill="color-mix(in srgb,var(--green) 10%,transparent)"/>'
-    + '<rect x="'+rx(110)+'" y="110" width="90" height="90" fill="color-mix(in srgb,var(--amber) 11%,transparent)"/>'
-    + '<rect x="'+rx(20)+'" y="20" width="90" height="90" fill="color-mix(in srgb,var(--indigo) 8%,transparent)"/>'
+    + '<rect x="110" y="20" width="90" height="90" fill="color-mix(in srgb,var(--green) 10%,transparent)"/>'
+    + '<rect x="110" y="110" width="90" height="90" fill="color-mix(in srgb,var(--amber) 11%,transparent)"/>'
+    + '<rect x="20" y="20" width="90" height="90" fill="color-mix(in srgb,var(--indigo) 8%,transparent)"/>'
     + '<line x1="20" y1="110" x2="200" y2="110" stroke="var(--line)" stroke-width="1.5"/>'
     + '<line x1="110" y1="20" x2="110" y2="200" stroke="var(--line)" stroke-width="1.5"/>'
     + '<rect x="20" y="20" width="180" height="180" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
-  /* equal scores land on the same spot; see the cluster pass below */
-  var pts=[];
   RIA.forEach(function(r){
-    var i=sc.interest[r.k], c=sc.confidence[r.k];
-    pts.push({k:r.k, x:fx(20+(Math.max(1,i)-1)/4*180), y:200-(Math.max(1,c)-1)/4*180});
-  });
-  /* circles that touch form one cluster; each cluster becomes a small ring
-     around its own centre, so a tie reads as a tie and nothing hides */
-  var par=pts.map(function(_,i){ return i; });
-  var root=function(i){ while(par[i]!==i) i=par[i]=par[par[i]]; return i; };
-  for(var m=0;m<pts.length;m++) for(var n=m+1;n<pts.length;n++)
-    if(Math.hypot(pts[n].x-pts[m].x,pts[n].y-pts[m].y)<27) par[root(n)]=root(m);
-  var groups={};
-  pts.forEach(function(p,i){ var r=root(i); (groups[r]=groups[r]||[]).push(p); });
-  Object.keys(groups).forEach(function(key){
-    var g=groups[key]; if(g.length<2) return;
-    var cx=0, cy=0; g.forEach(function(p){ cx+=p.x; cy+=p.y; }); cx/=g.length; cy/=g.length;
-    var rad=14/Math.sin(Math.PI/g.length);
-    cx=Math.min(193-rad,Math.max(27+rad,cx)); cy=Math.min(193-rad,Math.max(27+rad,cy));
-    g.forEach(function(p,n){
-      var ang=-Math.PI/2+n*2*Math.PI/g.length;
-      p.x=cx+rad*Math.cos(ang); p.y=cy+rad*Math.sin(ang);
-    });
-  });
-  pts.forEach(function(p){
-    var col=riaCol(p.k), x=p.x.toFixed(1), y=p.y.toFixed(1);
-    s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+col[1]+'" stroke="'+col[0]+'" stroke-width="2.5"/>'
-      + '<text x="'+x+'" y="'+(p.y+4.5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+col[0]+'">'+p.k+"</text>"
-      + '<circle class="hit" cx="'+x+'" cy="'+y+'" r="13" fill="transparent" data-ftype="'+p.k+'"/>';
+    var i=sc.interest[r.k], c=sc.confidence[r.k], col=riaCol(r.k);
+    var x=20+(Math.max(1,i)-1)/4*180, y=200-(Math.max(1,c)-1)/4*180;
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="13" fill="'+col[1]+'" stroke="'+col[0]+'" stroke-width="2.5"/>'
+      + '<text x="'+x.toFixed(1)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+col[0]+'">'+r.k+"</text>"
+      + '<circle class="hit" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="17" fill="transparent" data-ftype="'+r.k+'"/>';
   });
   return s+"</svg>";
 }
@@ -4252,7 +4373,7 @@ function fitIntro(){
 var fitTmpI=null;
 function fitPadHTML(idx,q,sample){
   var k=q[0], cols=[1,2,3,4,5];
-  /* no flip for fa: the rtl grid already mirrors the columns */
+  if(LANG==="fa") cols=[5,4,3,2,1];
   var cur=sample?null:F.pad[idx];
   var g="";
   for(var c=5;c>=1;c--){
@@ -4262,13 +4383,13 @@ function fitPadHTML(idx,q,sample){
       var a=((i+c-2)/8*0.5+0.06).toFixed(3);
       g+='<button type="button" class="pcell'+(on?" on":"")+'" style="--a:'+a+'"'
         + ' data-fpad="'+idx+"|"+i+"|"+c+'" aria-pressed="'+(on?"true":"false")
-        + '" aria-label="'+esc(T("like ","علاقه ")+N(i)+T(", can do ","، توان ")+N(c))+'"></button>';
+        + '" aria-label="'+esc(T("like ","علاقه ")+i+T(", can do ","، توان ")+c)+'"></button>';
     }
   }
   return '<div class="fit-pad" style="'+riaVars(k)+'">'
-    + '<div class="ax ax-y"><span>'+T("I could","از پسش برمی‌آیم")+"</span><span>"+T("not sure","مطمئن نیستم")+"</span></div>"
+    + '<div class="ax y"><span>'+T("I could","از پسش برمی‌آیم")+"</span><span>"+T("not sure","مطمئن نیستم")+"</span></div>"
     + '<div class="pgrid">'+g+"</div>"
-    + '<div class="ax ax-x"><span>'+T("meh","بی‌تفاوت")+"</span><span>"+T("love it","عاشقشم")+"</span></div></div>";
+    + '<div class="ax x"><span>'+T("meh","بی‌تفاوت")+"</span><span>"+T("love it","عاشقشم")+"</span></div></div>";
 }
 function fitSimpleHTML(idx){
   var cur=F.pad[idx]||[null,null];
@@ -4522,7 +4643,10 @@ function fitResult(){
         var o=q.o.filter(function(z){ return z[0]===v; })[0]; if(!o) return "";
         return '<span class="cchip">'+ic(o[1])+T(o[2],o[3])+"</span>";
       }).join("")+"</div>"
-    + (F.wish? '<p class="law-d" style="margin:11px 0 0">'+ic("pen")+" "+esc(F.wish)+"</p>" : "")+"</div>";
+    + '<p class="law-d" style="margin:12px 0 0">'+fitCtxRead()+"</p>"
+    + '<p class="foot" style="margin-top:9px">'
+    + T("Nothing in this chapter is scored. It is here because it decides which of the suggestions above are actually available to you.",
+        "هیچ‌چیزِ این فصل نمره نمی‌گیرد. اینجاست چون تعیین می‌کند کدام‌یک از پیشنهادهای بالا واقعاً برایت در دسترس است.")+"</p></div>";
 
   /* 9 · buttons */
   h+='<div class="frow" style="margin-top:18px;flex-wrap:wrap">'
@@ -4569,6 +4693,53 @@ function fitTypeSheet(k){
     + '<p class="fl">'+T("Where this type tends to find room","این تیپ معمولاً کجا جا باز می‌کند")+"</p>"
     + '<div class="jobs">'+FIT_JOBS[k].map(function(j){ return "<span>"+esc(T(j[0],j[1]))+"</span>"; }).join("")+"</div></div>";
   openSheet(riaName(k),h);
+}
+/* Chapter four scores nothing, so without a reading it was six icons and no
+   sentence. It is the half of the picture the other three cannot see: not
+   what you are drawn to, but what your week actually allows. */
+function fitCtxPick(id){
+  var q=FIT_C.filter(function(z){ return z.id===id; })[0];
+  if(!q||!F.ctx[id]) return null;
+  var o=q.o.filter(function(z){ return z[0]===F.ctx[id]; })[0];
+  return o ? T(o[2],o[3]) : null;
+}
+function fitCtxRead(){
+  var L=[], alone=fitCtxPick("alone"), boss=fitCtxPick("boss"),
+      where=fitCtxPick("where"), hours=fitCtxPick("hours"),
+      flow=fitCtxPick("flow"), ask=fitCtxPick("ask"), stage=fitCtxPick("stage"),
+      one=F.ctx.one, sell=F.ctx.sell, goal=fitCtxPick("goal"), teach=F.ctx.teach;
+
+  if(alone||boss||where||hours){
+    var bits=[];
+    if(alone) bits.push(alone);
+    if(boss) bits.push(boss);
+    if(where) bits.push(where);
+    if(hours) bits.push(T(hours+" hours a week", hours+" ساعت در هفته"));
+    L.push(T("The shape you described: ","شکلی که توصیف کردی: ")+bits.join(T(", ","، "))+".");
+  }
+  if(flow&&ask) L.push(T(
+    "Time disappears for you around "+flow+", and what people come to you for is "+ask+".",
+    "زمان برایت موقعِ "+flow+" گم می‌شود، و دیگران برای "+ask+" سراغت می‌آیند."));
+  else if(flow) L.push(T("Time disappears for you around "+flow+".",
+    "زمان برایت موقعِ "+flow+" گم می‌شود."));
+  if(stage) L.push(T(
+    "The part of the work you picked is "+stage+" — worth knowing, because a job is mostly made of the part you are weakest on, not the part you chose.",
+    "بخشی از کار که انتخاب کردی «"+stage+"» است — دانستنش مهم است، چون شغل بیشترش از همان بخشی ساخته شده که در آن ضعیف‌تری، نه بخشی که انتخاب کرده‌ای."));
+  if(one) L.push(one==="teachart"
+    ? T("Forced to pick one, you took teaching over making — so the room matters to you at least as much as the work.",
+        "مجبور که شدی یکی را برداری، آموزش را به خلق ترجیح دادی — پس کلاس دستِ‌کم به اندازه‌ی خودِ کار برایت مهم است.")
+    : T("Forced to pick one, you took making over teaching — so the work itself matters to you more than the room.",
+        "مجبور که شدی یکی را برداری، خلق را به آموزش ترجیح دادی — پس خودِ کار برایت از کلاس مهم‌تر است."));
+  if(sell==="hard"||sell==="veryhard") L.push(
+    T("You said selling your own work is hard. That is the most common single blocker for the independent version of any of these paths, and it is a skill rather than a trait — it moves with practice.",
+      "گفتی فروشِ کارِ خودت سخت است. این شایع‌ترین تک‌مانعِ نسخه‌ی مستقلِ هر کدام از این مسیرهاست، و مهارت است نه خصیصه — با تمرین جابه‌جا می‌شود."));
+  if(teach==="none") L.push(
+    T("You said you do not enjoy teaching children. Worth holding on to: several of the suggestions above assume you do.",
+      "گفتی از آموزش به بچه‌ها لذت نمی‌بری. این را نگه دار: چند تا از پیشنهادهای بالا فرض گرفته‌اند که می‌بری."));
+  if(goal) L.push(T("And what it is mainly for: "+goal+".","و اصلاً برای چیست: "+goal+"."));
+  if(F.wish) L.push(T("The thing you have always wanted to try: ","کاری که همیشه دلت خواسته امتحانش کنی: ")+esc(F.wish)+".");
+  if(!L.length) return T("Nothing answered in this chapter yet.","هنوز چیزی در این فصل جواب داده نشده.");
+  return L.join(" ");
 }
 function fitCopyText(){
   var sc=fitScore(), L=[];
@@ -7434,6 +7605,18 @@ document.addEventListener("click",function(e){
     fitSave(); renderFit(); return;
   }
   if(d.freset){ fitReset(); return; }
+  if(d.frestart){
+    openSheet(T("Start over","از اول"),
+      '<p class="law-d">'+T("Every answer you have given in this test goes, and you begin at chapter one. Your habits and the other tests are untouched.",
+          "همه‌ی جواب‌هایی که در این آزمون داده‌ای می‌روند و از فصلِ یک شروع می‌کنی. عادت‌ها و بقیه‌ی آزمون‌ها دست‌نخورده می‌مانند.")+"</p>"
+      + '<button class="btn danger wide" data-frestartok="1" style="margin-top:14px">'+T("Start over","از اول")+"</button>"
+      + '<button class="btn ghost wide" data-close="1" style="margin-top:9px">'+T("Carry on","ادامه بدهم")+"</button>");
+    return;
+  }
+  if(d.frestartok){
+    F=fitBlank(); F.phase="ch1"; fitSave(); closeSheet(); renderFit();
+    window.scrollTo(0,0); return;
+  }
   if(d.fpad){
     var fp=d.fpad.split("|"), fi=+fp[0];
     if(fi<0){ F.taught=true; fitSave(); renderFit(); return; }   /* the practice one is not kept */
