@@ -706,6 +706,15 @@ button,input,textarea,select{font:inherit;color:inherit}
 .dotmark{width:7px;height:7px;border-radius:50%;background:var(--hg,var(--grad-good));flex:none;
   display:inline-block;margin-left:6px;vertical-align:middle}
 .mini-r{display:flex;align-items:center;gap:12px;padding:12px 13px}
+.prowall{border-color:var(--accent);background:
+  linear-gradient(135deg,color-mix(in oklab,var(--accent) 7%,transparent),transparent 70%)}
+.prowall h3{display:flex;align-items:center;gap:7px}
+.prowall h3 svg{width:15px;height:15px;color:var(--accent)}
+.prowall .prowhy{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 0}
+.prowall .btn{margin-top:14px}
+.contact{margin:9px 0 0;font-family:var(--f-mono);font-size:12.5px;word-break:break-all}
+.contact a{color:var(--accent);text-decoration:none}
+.contact a:hover{text-decoration:underline}
 .plan-t{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);flex:none;
   min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 .sec-btn{width:100%;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;text-align:start}
@@ -2813,8 +2822,15 @@ function stHomeHTML(){
       + '<button class="btn ghost sm" data-stdrop="1">'+T("Throw it away","دورش بینداز")+"</button></div></div>";
   }
 
-  ["bfi2","scs","pps"].forEach(function(k){
+  var tests = (EDITION==="bazaar") ? ["bfi2","scs"] : ["bfi2","scs","pps"];
+  tests.forEach(function(k){
     var a=stLatest(k), due=stNextDue(k), n=stAttempts(k).length;
+    /* bfi2 is free in both editions; the rest sit behind the wall in Bazaar */
+    if(k!=="bfi2" && locked()){
+      h+=proWall(stName(k), T("Unlocking opens this test and its reading, the fit profile, and habits without a limit.",
+          "با باز کردن، این آزمون و تفسیرش، استعدادیابی، و عادت‌های بی‌سقف باز می‌شود."));
+      return;
+    }
     h+='<div class="panel"><h3>'+esc(stName(k))+"</h3>";
     if(a){
       h+='<p class="law-d" style="font-size:13px;line-height:1.7">'+stSummary(a)+"</p>"
@@ -2847,6 +2863,10 @@ function stHomeHTML(){
 /* ── the runner ── */
 function stStart(key){
   if(!ST[key]) return;
+  if(key!=="bfi2" && locked()){
+    toast(T("That test is part of the unlocked app","این آزمون در نسخه‌ی باز شده است"));
+    return;
+  }
   if(!S.testDraft || S.testDraft.instrument!==key){
     if(S.testDraft && S.testDraft.instrument!==key){
       /* one test at a time: an unfinished other test would be silently lost */
@@ -4738,6 +4758,11 @@ var FIT_QUAD={
   notnow:  ["Not for now","فعلاً نه","Neither the pull nor the confidence","نه کشش، نه اعتمادبه‌نفس"]
 };
 function fitResult(){
+  if(locked()) return '<div class="mast"><p class="eyebrow">'+T("Your profile","پروفایلِ تو")+"</p>"
+    + T('<h1>Where you <span class="g">fit</span></h1>','<h1>کجا <span class="g">جا می‌افتی</span></h1>')+"</div>"
+    + proWall(T("Your answers are saved","جواب‌هایت ذخیره شده"),
+        T("Every answer you gave is kept on this phone. Unlock to read the profile they make.",
+          "همه‌ی جواب‌هایی که دادی روی همین گوشی مانده. برای خواندنِ پروفایلی که می‌سازند، بازش کن."));
   var sc=fitScore();
   var flat=sc.code.map(function(g){ return g; }).reduce(function(a,g){ return a.concat(g); },[]);
   var h='<div class="mast"><p class="eyebrow">'+T("Your profile","پروفایلِ تو")+"</p>"
@@ -5768,7 +5793,7 @@ function renderHabits(){
   var arch=S.habits.filter(function(x){ return x.archived; });
   if(arch.length) h+='<div class="sec"><h2>'+T("Retired","بازنشسته")+'</h2></div>'
     + arch.map(function(x){ return planRow({x:x, t:"", note:rhythmText(x)}); }).join("");
-  setHTML($("#sc-habits"), h + scorecardHTML());
+  setHTML($("#sc-habits"), h + habitWallHTML() + scorecardHTML());
 }
 function planRow(r){
   var x=r.x;
@@ -5871,6 +5896,13 @@ var ED_FIELDS=["name","icon","color","mode","taskMode","perCount","perUnit",
   "bundle","ritual","twoMin","friction","reward","partner","removeCues","reframe","addFriction",
   "commitment","contract","replacement","gainPct"];
 function openEditor(id,kind,preset){
+  /* every new habit comes through here, so the cap needs checking once */
+  if(!id && habitCapHit()){
+    closeSheet();
+    toast(T("Three habits is the free limit","سه عادت، سقفِ رایگان است"));
+    if(view!=="habits") go("habits");
+    return;
+  }
   var x=id?habit(id):null;
   var draft=(!x&&!preset&&S.draft)?S.draft:null;
   if(preset){
@@ -7565,6 +7597,11 @@ function renderSettings(){
     + '<button type="button" data-stcheck="1" aria-pressed="'+dcOn+'">'+T("Ask when a day slips","بپرسد")+"</button>"
     + '<button type="button" data-stcheck="0" aria-pressed="'+(!dcOn)+'">'+T("Never ask","نپرسد")+"</button></div></div>";
 
+  h+='<div class="panel"><h3>'+T("Getting in touch","تماس")+'</h3>'
+    + '<p class="d">'+T("Something broken, something missing, or a question: write and you will get an answer.",
+        "چیزی خراب است، چیزی کم است، یا سوالی داری: بنویس، جواب می‌گیری.")+"</p>"
+    + '<p class="contact"><a href="mailto:sajadshayeste.az@gmail.com">sajadshayeste.az@gmail.com</a></p></div>';
+
   h+='<div class="panel"><h3>'+T("Start over","از نو شروع کن")+'</h3><p class="d">'
     + T("Deletes every habit, log, scorecard row, measure and urge. This cannot be undone.",
         "هر عادت، هر ثبت، هر سطرِ کارنامه، هر اندازه و هر وسوسه را پاک می‌کند. برگشتی در کار نیست.")+"</p>"
@@ -7674,6 +7711,7 @@ document.addEventListener("click",function(e){
   }
   if(d.timer) return openTimer(d.timer);
   if(t.hasAttribute("data-save")) return saveEditor(d.save);
+  if(d.pro) return proBuy();
   if(d.stgo) return stStart(d.stgo);
   if(d.stset){ var sp=d.stset.split("|"); return stSet(+sp[0],+sp[1]); }
   if(d.stdone) return stFinish();
@@ -7707,13 +7745,16 @@ document.addEventListener("click",function(e){
     $$("[data-pick]").forEach(function(cb){
       if(!cb.checked) return;
       var e2=icsPending[+cb.dataset.pick]; if(!e2) return;
+      if(habitCapHit()) return;  /* the cap counts however they arrive */
       var nh=normHabit({ id:uid(), kind:"build", name:e2.name, mode:"habit", created:today(),
         slots:[{days:e2.days.slice(), time:e2.time||""}], place:e2.loc||"", envCue:"",
         identity:"", gainPct:1, metrics:[] });
       S.habits.push(nh); added++;
     });
     touch(); closeSheet(); renderAll();
-    toast(added? T(added+" habit"+(added===1?"":"s")+" added", added+" عادت اضافه شد") : T("Nothing selected","چیزی انتخاب نشده"));
+    toast(added ? T(added+" habit"+(added===1?"":"s")+" added", N(added)+" عادت اضافه شد")
+                : (habitCapHit() ? T("Three habits is the free limit","سه عادت، سقفِ رایگان است")
+                                 : T("Nothing selected","چیزی انتخاب نشده")));
     return;
   }
   if(d.setday){
@@ -8295,6 +8336,48 @@ var FAVICON={
 function deployed(){
   if(window.top!==window.self) return false;
   return location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1";
+}
+
+/* ────────── which edition is running ──────────
+   Two editions ship from this one file. The web build - GitHub Pages, the
+   artifact, a loose file on disk - is the one Saj and his wife use, and it is
+   free in full: no cap, no gate, nothing to buy. The Bazaar build is the paid
+   one.
+
+   The test is Capacitor, because only the APK has it. That is the point: the
+   web build cannot paywall anything even by mistake, because the object it
+   would have to find is not there to find. */
+var EDITION = window.Capacitor ? "bazaar" : "free";
+var FREE_HABITS = 3;
+
+/* Bazaar's own terms forbid tying one purchase to one device (clause 6-17), so
+   nothing here reads a device id. What Bazaar hands back follows the account,
+   and both phones in a household see the same thing. */
+function isPro(){
+  if(EDITION!=="bazaar") return true;
+  try{ return !!(S && S.pro && S.pro.active); }catch(e){ return false; }
+}
+function locked(){ return !isPro(); }
+function habitCapHit(){ return locked() && activeHabits().length >= FREE_HABITS; }
+
+/* one wall, used everywhere, so the price is stated in exactly one voice */
+function proWall(title, why){
+  return '<div class="panel prowall"><h3>'+ic("lock")+esc(title)+"</h3>"
+    + '<p class="prowhy">'+esc(why)+"</p>"
+    + '<button class="btn primary wide" data-pro="1">'+ic("sparkle")
+    + T("Unlock everything","همه‌چیز را باز کن")+"</button></div>";
+}
+/* Poolakey needs a live Bazaar developer account before the bridge can exist,
+   so until then say so instead of opening something that cannot finish */
+function proBuy(){
+  if(EDITION!=="bazaar") return;
+  toast(T("Buying is not available yet","خرید هنوز فعال نیست"));
+}
+function habitWallHTML(){
+  if(!habitCapHit()) return "";
+  return proWall(T("Three habits is the free limit","سه عادت، سقفِ رایگان است"),
+    T("You are keeping "+activeHabits().length+". Unlock to add as many as you like, and to open the self-tests and the fit profile.",
+      "الان "+N(activeHabits().length)+" عادت داری. با باز کردن، هر تعداد که خواستی اضافه کن و خودسنجی و استعدادیابی هم باز می‌شود."));
 }
 function installManifest(){
   try{
