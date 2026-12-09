@@ -50,6 +50,9 @@ jobs:
       - name: Create the Android project
         run: npx cap add android
 
+      - name: Let Gradle see JitPack, where Poolakey lives
+        run: python3 tools/add-jitpack.py
+
       - name: Copy the web assets in
         run: npx cap sync android
 

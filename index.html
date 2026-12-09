@@ -8350,12 +8350,55 @@ function deployed(){
 var EDITION = window.Capacitor ? "bazaar" : "free";
 var FREE_HABITS = 5;
 
+/* the subscription's product id and the app's RSA public key, both from
+   Bazaar's panel. Empty until Saj's app entry exists there; while they are,
+   the buy button says so rather than opening something that cannot finish. */
+var BAZAAR_SKU = "";
+var BAZAAR_RSA_KEY = "";
+
 /* Bazaar's own terms forbid tying one purchase to one device (clause 6-17), so
    nothing here reads a device id. What Bazaar hands back follows the account,
-   and both phones in a household see the same thing. */
+   and both phones in a household see the same thing.
+
+   It lives in its own key rather than in S, for two reasons: migrate() rebuilds
+   S from a whitelist and would drop it on the next launch, and a subscription
+   is not the user's data - it has no business riding along in their backup. */
+var PRO = null;
+function proLoad(){
+  if(!PRO){
+    try{ PRO = JSON.parse(localStorage.getItem("bz_pro")||"null") || {active:false}; }
+    catch(e){ PRO = {active:false}; }
+  }
+  return PRO;
+}
 function isPro(){
   if(EDITION!=="bazaar") return true;
-  try{ return !!(S && S.pro && S.pro.active); }catch(e){ return false; }
+  return !!proLoad().active;
+}
+function proSet(active){
+  var p=proLoad();
+  if(p.active===active) return;
+  p.active=active; p.at=Date.now();
+  try{ localStorage.setItem("bz_pro", JSON.stringify(p)); }catch(e){}
+  renderAll();
+}
+/* the bridge, or null wherever there is no Bazaar to talk to */
+function bz(){
+  try{ return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Poolakey)||null; }
+  catch(e){ return null; }
+}
+function bzReady(){ return !!(bz() && BAZAAR_RSA_KEY && BAZAAR_SKU); }
+
+/* asked on every launch, because the answer can change on the other phone, or
+   when a subscription lapses. A failure leaves the last answer standing: being
+   offline, or having uninstalled Bazaar, must not lock someone who paid. */
+function proRefresh(){
+  if(!bzReady()) return;
+  var p=bz();
+  p.connect({rsaKey:BAZAAR_RSA_KEY})
+   .then(function(){ return p.querySubscriptions(); })
+   .then(function(r){ proSet(((r&&r.productIds)||[]).indexOf(BAZAAR_SKU)>=0); })
+   .catch(function(){});
 }
 function locked(){ return !isPro(); }
 function habitCapHit(){ return locked() && activeHabits().length >= FREE_HABITS; }
@@ -8374,7 +8417,15 @@ function proWall(title, why){
    so until then say so instead of opening something that cannot finish */
 function proBuy(){
   if(EDITION!=="bazaar") return;
-  toast(T("Buying is not available yet","خرید هنوز فعال نیست"));
+  if(!bzReady()){ toast(T("Buying is not available yet","خرید هنوز فعال نیست")); return; }
+  var p=bz();
+  p.connect({rsaKey:BAZAAR_RSA_KEY})
+   .then(function(){ return p.subscribe({productId:BAZAAR_SKU}); })
+   .then(function(r){
+     if(r&&r.purchased){ proSet(true); toast(T("Unlocked. Thank you.","باز شد. ممنون.")); }
+     /* cancelled is not a failure: they changed their mind, so say nothing */
+   })
+   .catch(function(){ toast(T("The purchase did not go through","خرید انجام نشد")); });
 }
 function habitWallHTML(){
   if(!habitCapHit()) return "";
@@ -8474,6 +8525,7 @@ applyLang();
 applyTheme();
 installManifest();
 registerSW();
+proRefresh();
 drawGround();
 renderTabs();
 renderAll();

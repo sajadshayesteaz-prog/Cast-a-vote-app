@@ -1,0 +1,12 @@
+{
+  "name": "capacitor-poolakey",
+  "version": "1.0.0",
+  "description": "A thin Capacitor bridge to Cafe Bazaar's Poolakey billing SDK.",
+  "license": "MIT",
+  "private": true,
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

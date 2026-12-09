@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Bazaar's billing service lives in another app, and Android 11 and up
+         hide other packages unless they are named here -->
+    <queries>
+        <package android:name="com.farsitel.bazaar" />
+    </queries>
+</manifest>
