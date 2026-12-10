@@ -712,6 +712,21 @@ button,input,textarea,select{font:inherit;color:inherit}
 .prowall h3 svg{width:15px;height:15px;color:var(--accent)}
 .prowall .prowhy{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 0}
 .prowall .btn{margin-top:14px}
+.miles{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 0 18px;scrollbar-width:none}
+.miles::-webkit-scrollbar{display:none}
+.mile{flex:0 0 auto;min-width:92px;border-radius:14px;padding:12px 13px;
+  background:var(--hab-wash,var(--surface-2));border:1px solid var(--hab-line,var(--line))}
+.mile-n{font-family:var(--f-mono);font-size:23px;line-height:1;color:var(--hab,var(--turq))}
+.mile-k{font-size:12px;color:var(--ink);margin-top:6px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.mile-d{font-size:10px;color:var(--dim);margin-top:2px}
+.subnav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 20px}
+.subtab{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 12px;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:3px}
+.subtab b{font-size:13.5px;color:var(--muted);font-weight:600}
+.subtab span{font-size:11px;color:var(--dim);line-height:1.35}
+.subtab.on{border-color:var(--turq);background:var(--wash-turq)}
+.subtab.on b{color:var(--turq)}
 .ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .ob-card{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;
   padding:14px 10px;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:center;
@@ -1557,9 +1572,7 @@ hr.rule{border:0;border-top:1px solid var(--line);margin:24px 0}
 </div>
 <div class="app">
   <main id="sc-today" class="screen on"></main>
-  <main id="sc-start" class="screen"></main>
   <main id="sc-habits" class="screen"></main>
-  <main id="sc-progress" class="screen"></main>
   <main id="sc-guide" class="screen"></main>
   <main id="sc-selftest" class="screen"></main>
   <main id="sc-fit" class="screen"></main>
@@ -2840,7 +2853,7 @@ function renderSelfTest(){
   if(stView.mode==="run")    return setHTML(el, stRunHTML());
   if(stView.mode==="result") return setHTML(el, stResultHTML());
   if(stView.mode==="trend")  return setHTML(el, stTrendHTML());
-  setHTML(el, stHomeHTML());
+  setHTML(el, subNavHTML("selftest")+stHomeHTML());
 }
 
 function stHomeHTML(){
@@ -3539,7 +3552,7 @@ function renderNine(){
     + T("Happiness &mdash; where the spirit lands","خوشبختی — دل کجا بند می‌شود")+"</h2></div>"
     + nNight()
 ;
-  setHTML($("#sc-nine"),h);
+  setHTML($("#sc-nine"),subNavHTML("nine")+h);
   if(S.nine.wave) waveTick(); else clearInterval(nWaveT);
 }
 var NPILL={
@@ -4454,6 +4467,7 @@ function renderFit(){
   else if(F.phase==="ch3") h=fitCh3();
   else if(F.phase==="ch4") h=fitCh4();
   else h=fitReveal(F.phase);
+  if(F.phase==="intro"||F.phase==="result") h=subNavHTML("fit")+h;
   setHTML($("#sc-fit"),h);
 }
 function fitIntro(){
@@ -5107,19 +5121,48 @@ function applyTheme(){
   if(th==="system") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme",th);
 }
+/* Two of these tabs hold a pair of screens that stay separate on purpose: the
+   Guide says what the app is, the Nine say how to use it; the self-tests are
+   published instruments, the fit profile is what this app makes of you. One
+   button in the bar, and a switcher at the top that names the difference, so
+   nobody has to guess which half they want. */
+var GROUPS={
+  learn:{ label:"Guide", fa:"راهنما", icon:"guide", views:["guide","nine"] },
+  tests:{ label:"Tests", fa:"آزمون‌ها", icon:"ruler", views:["selftest","fit"] }
+};
+function subNavInfo(){
+  return {
+    guide:   { t:T("The Guide","راهنما"),        d:T("what the app is","این برنامه چیست") },
+    nine:    { t:T("Nine habits","نُه عادت"),     d:T("how to use it","چطور استفاده کنم") },
+    selftest:{ t:T("Self-tests","خودسنجی"),       d:T("published instruments","آزمون‌های منتشرشده") },
+    fit:     { t:T("Find your fit","استعدادیابی"), d:T("what it makes of you","پروفایلِ تو") }
+  };
+}
+var groupPick={ learn:"guide", tests:"selftest" };
+function groupOf(v){
+  for(var g in GROUPS) if(GROUPS[g].views.indexOf(v)>-1) return g;
+  return null;
+}
+function subNavHTML(v){
+  var g=groupOf(v); if(!g) return "";
+  var info=subNavInfo();
+  return '<div class="subnav">'+GROUPS[g].views.map(function(k){
+    var i=info[k];
+    return '<button type="button" class="subtab'+(k===v?" on":"")+'" data-sub="'+k+'">'
+      + "<b>"+esc(i.t)+"</b><span>"+esc(i.d)+"</span></button>";
+  }).join("")+"</div>";
+}
 var TABS=[{id:"today",label:"Today",fa:"امروز",icon:"today"},
-  {id:"start",label:"Start",fa:"شروع",icon:"sunrise"},
   {id:"habits",label:"Habits",fa:"عادت‌ها",icon:"habits"},
-  {id:"progress",label:"Progress",fa:"پیشرفت",icon:"progress"},
-  {id:"nine",label:"Nine",fa:"نُه عادت",icon:"mountain"},
-  {id:"guide",label:"Guide",fa:"راهنما",icon:"guide"},
-  {id:"selftest",label:"Self-tests",fa:"خودسنجی",icon:"ruler"},
-  {id:"fit",label:"Find your fit",fa:"استعدادیابی",icon:"target"},
+  {id:"learn",group:true,label:"Guide",fa:"راهنما",icon:"guide"},
+  {id:"tests",group:true,label:"Tests",fa:"آزمون‌ها",icon:"ruler"},
   {id:"settings",label:"Settings",fa:"تنظیمات",icon:"gear"}];
 var view="today";
 function renderTabs(){
+  var cur=groupOf(view)||view;
   setHTML($("#tabs"), TABS.map(function(t){
-    return '<button class="tab'+(t.id===view?" on":"")+'" data-go="'+t.id+'" aria-current="'+(t.id===view?"page":"false")+'">'
+    var on=t.id===cur;
+    return '<button class="tab'+(on?" on":"")+'" data-go="'+t.id+'" aria-current="'+(on?"page":"false")+'">'
       + ic(t.icon)+"<span>"+T(t.label,t.fa)+"</span></button>";
   }).join(""));
   /* a scrolling strip can hide the tab you just moved to */
@@ -5128,9 +5171,13 @@ function renderTabs(){
     if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"nearest"});
   }catch(e){}
 }
+var SCREENS=["today","habits","guide","selftest","fit","nine","settings"];
 function go(id){
+  if(GROUPS[id]) id = groupPick[id] || GROUPS[id].views[0];
   view=id;
-  TABS.forEach(function(t){ $("#sc-"+t.id).classList.toggle("on", t.id===id); });
+  var g=groupOf(id);
+  if(g) groupPick[g]=id;
+  SCREENS.forEach(function(k){ var el=$("#sc-"+k); if(el) el.classList.toggle("on", k===id); });
   $("#fab").style.display = (id==="today"||id==="habits") ? "" : "none";
   renderTabs(); renderAll(); window.scrollTo(0,0);
 }
@@ -5279,17 +5326,17 @@ function laterSectionHTML(){
     + open.slice(0,5).map(function(l){ return laterRowHTML(l,false); }).join("")
     + "</div>";
 }
-function renderStart(){
+/* The one hard thing of the day. It sits above the habits because it is the
+   one most likely to be put off, and below the tally because the tally is what
+   someone came to see. */
+function focusSectionHTML(){
   var f=focusLive(), x=f?focusHabit():null;
-  var h='<div class="mast"><p class="eyebrow">'+T("The doorstep","سخت‌ترین قسمت")+'</p>'
-    + T('<h1>Make it <span class="g">startable</span></h1>','<h1>شروعش را <span class="g">راحت</span> کن</h1>')
-    + tip(2,'<p class="sub">'
-      + T("Finishing is not the problem. Beginning is. Everything on this screen exists to shrink the first step until it is too small to dread.",
-          "تمام کردن؟ مشکل اصلی شروع کردن است. این صفحه قدم اول را آن‌قدر کوچک می‌کند که دیگر ترسی نداشته باشی.")+"</p>")+"</div>";
+  var h='<div class="sec" style="margin-top:26px"><h2>'+T("The one thing","آن یک کار")+"</h2>"
+    + tip(2,'<span class="note">'+T("the hardest first step","سخت‌ترین قدمِ اول")+"</span>")+"</div>";
   if(!f){
     h+='<div class="empty"><div class="q">'+T("What is the one thing?","کدام کار است که هر روز می‌ماند برای فردا؟")+"</div><p>"
-      + T("One at a time, on purpose. Two of them is a way of starting neither &mdash; so this screen never holds more than one.",
-          "یکی، فقط یکی. دو تا که باشد هیچ‌کدام شروع نمی‌شود &mdash; برای همین این صفحه جا برای دومی ندارد.")+"</p>"
+      + T("One at a time, on purpose. Two of them is a way of starting neither.",
+          "یکی، فقط یکی. دو تا که باشد هیچ‌کدام شروع نمی‌شود.")+"</p>"
       + '<button class="btn primary" data-stpick="open" style="margin-top:17px">'+ic("target")+T("Choose it","انتخابش کن")+"</button></div>";
   } else {
     h+=focusCardHTML(f,x)+commitPanelHTML(f)
@@ -5303,7 +5350,7 @@ function renderStart(){
     + (ld.feel.length? " &middot; "+esc(ld.feel.map(feelName).join(T(", ","، "))) : "")
     + (ld.step? " &mdash; "+T("next tiny step: ","قدمِ بعدی: ")+"<strong>"+esc(ld.step)+"</strong>" : "")
     + "</p></div>";
-  setHTML($("#sc-start"),h);
+  return h;
 }
 
 /* ── choosing the one thing ── */
@@ -5597,8 +5644,7 @@ function renderToday(){
     + '<div style="flex:1"><div class="big">'+tot+'</div><div class="lbl">'+T("votes all-time","مجموع آرا")+'</div>'
     + '<div class="mult">'+T("&times;"+overallMultiplier().toFixed(2)+" compounded",
         overallMultiplier().toFixed(2)+" برابر، مرکب")+'</div></div></div></div>'
-    + timerBannerHTML()
-    + todayFocusHTML();
+    + timerBannerHTML();
 
   var list=todaysHabits();
   var atRisk=list.filter(function(x){ return slippedLast(x)&&!kept(x.id,d); });
@@ -5631,6 +5677,7 @@ function renderToday(){
       + tip(1,'<span class="note">'+T("tap: clean &middot; slip","بزن: پاک &middot; لغزیدم")+"</span>")
       + "</div>"+brk.map(todayCard).join("");
   }
+  if(S.habits.length) h+=focusSectionHTML();
   setHTML($("#sc-today"),h);
 }
 function todayCard(x){
@@ -5705,16 +5752,6 @@ function todayCard(x){
 }
 
 /* the one thing rides at the top of Today: the sentence, and one big button */
-function todayFocusHTML(){
-  var f=focusLive(); if(!f) return "";
-  if(!f.action)
-    return '<div class="alert calm" style="margin-top:16px"><div class="alert-h">'+ic("sunrise")
-      + "<b>"+T("One thing is waiting","یک کار روی میز مانده")+"</b></div><p>"
-      + T("<strong>"+esc(focusName())+"</strong> has no if-then sentence yet &mdash; and the sentence is what does the work.",
-          "برای <strong>"+esc(focusName())+"</strong> هنوز جملهٔ «اگر… آن وقت…» ننوشته‌ای &mdash; و چیزی که بیشتر از همه جواب می‌دهد همین جمله است.")
-      + '</p><button class="btn line sm" data-stint="1" style="margin-top:10px">'+T("Write it","بنویسش")+"</button></div>";
-  return '<div style="margin-top:16px">'+focusCardHTML(f,focusHabit())+"</div>";
-}
 
 /* ─────────── timer ─────────── */
 function timerElapsed(){ var t=S.timer; if(!t) return 0; return (+t.accumulated||0)+(t.running?Date.now()-t.startedAt:0); }
@@ -5793,7 +5830,7 @@ function openTimer(hid){
 
 /* ─────────── HABITS ─────────── */
 function renderHabits(){
-  var h='<div class="mast"><h1>'+T("Habits","عادت‌ها")+"</h1></div>";
+  var h='<div class="mast"><h1>'+T("Habits","عادت‌ها")+"</h1></div>"+milestoneBandHTML();
   var act=activeHabits();
   if(!act.length){
     h+='<div class="empty"><div class="q">'+T("What would that person do daily?","آن آدم هر روز چه کار می‌کند؟")+'</div>'
@@ -5826,7 +5863,14 @@ function renderHabits(){
   var arch=S.habits.filter(function(x){ return x.archived; });
   if(arch.length) h+='<div class="sec"><h2>'+T("Retired","بازنشسته")+'</h2></div>'
     + arch.map(function(x){ return planRow({x:x, t:"", note:rhythmText(x)}); }).join("");
-  setHTML($("#sc-habits"), h + habitWallHTML() + scorecardHTML());
+  h += habitWallHTML();
+  if(S.habits.length) h += progressBodyHTML();
+  /* the scorecard is an exercise you do once, not a panel you want under your
+     habits every day; it keeps working, it just stops interrupting */
+  h += '<details class="about" style="margin-top:28px"><summary>'
+     + T("The habits scorecard","کارنامهٔ عادت‌ها")+"</summary>"+scorecardHTML()+"</details>";
+  setHTML($("#sc-habits"), h);
+  if(S.habits.length) progressPaint();
 }
 function planRow(r){
   var x=r.x;
@@ -6368,7 +6412,7 @@ function saveEditor(id){
   touch(); closeSheet(); renderAll();
   /* came in through the Start tab's "make a new one": adopt it and go straight
      to the intention, so the trail from "I need a thing" to "if… then…" holds */
-  if(isNew&&focusWanted){ focusWanted=false; setFocusHabit(x.id); go("start"); openIntention(); return; }
+  if(isNew&&focusWanted){ focusWanted=false; setFocusHabit(x.id); go("today"); openIntention(); return; }
   toast(isNew?(fromRow?T("Row is now a habit","این سطر شد یک عادت"):T("Habit added — first rep today","عادت اضافه شد — اولین تکرار همین امروز")):T("Saved","ذخیره شد"));
 }
 
@@ -6831,7 +6875,27 @@ function promoteRow(rid){
 /* a canvas inherits no stylesheet, so it picks its own face per language */
 function cUI(){ return LANG==="fa" ? '"Vazirmatn", sans-serif' : '"Plus Jakarta Sans", sans-serif'; }
 function cNum(){ return LANG==="fa" ? '"Vazirmatn", sans-serif' : '"DM Mono", monospace'; }
-function renderProgress(){
+/* Streaks only ever say "today". These say how far you have come, which is
+   the part worth being pleased about, and they arrive on their own rather
+   than waiting to be looked up. */
+var MILESTONES=[7,21,50,100,200,365];
+function milestoneBandHTML(){
+  var hits=[];
+  activeHabits().forEach(function(x){
+    var k=keptCount(x);
+    for(var i=MILESTONES.length-1;i>=0;i--){
+      if(k>=MILESTONES[i]){ hits.push({x:x, at:MILESTONES[i], k:k}); break; }
+    }
+  });
+  if(!hits.length) return "";
+  hits.sort(function(a,b){ return b.at-a.at; });
+  return '<div class="miles">'+hits.slice(0,6).map(function(z){
+    return '<div class="mile" style="'+habVars(z.x)+'"><div class="mile-n">'+N(z.at)+"</div>"
+      + '<div class="mile-k">'+esc(z.x.name)+"</div>"
+      + '<div class="mile-d">'+T("days kept","روز نگه‌داشته")+"</div></div>";
+  }).join("")+"</div>";
+}
+function progressBodyHTML(){
   var tot=totalVotes(), act=activeHabits();
   var best=0,bestName="—";
   act.forEach(function(x){ var n=streak(x); if(n>best){ best=n; bestName=x.name; } });
@@ -6840,9 +6904,9 @@ function renderProgress(){
   if(cnt) cons=Math.round(acc/cnt);
 
   var planted=act.filter(implanted).length;
-  var h='<div class="mast"><p class="eyebrow">'+T("The compound account","حسابِ مرکب")+'</p><h1>'+T("Progress","پیشرفت")+'</h1>'
-    + tip(2,'<p class="sub">'+T("Habits are compound interest. The results arrive well after the work does.",
-        "عادت‌ها سودِ مرکب‌اند. نتیجه، خیلی دیرتر از کار می‌رسد.")+"</p>")+"</div>"
+  var h='<hr class="rule" style="margin:30px 0 22px">'
+    + '<div class="sec"><h2>'+T("How it is going","چطور پیش می‌رود")+"</h2>"
+    + tip(2,'<span class="note">'+T("habits are compound interest","عادت‌ها سودِ مرکب‌اند")+"</span>")+"</div>"
     + '<div class="stats">'
     + '<div class="stat grad g1"><div class="v">'+act.length+'</div><div class="k">'+T("habits in play","عادتِ در جریان")+'</div></div>'
     + '<div class="stat grad g2"><div class="v">'+planted+'</div><div class="k">'+T("implanted","جا افتاده")+'</div></div>'
@@ -6946,8 +7010,11 @@ function renderProgress(){
       + T(" has held for two weeks or more. Motivation peaks just past your current ability &mdash; consider raising the bar, keeping the two-minute version as your floor.",
           " دو هفته یا بیشتر دوام آورده. انگیزه درست کمی بالاتر از توانِ فعلی‌ات به اوج می‌رسد &mdash; به بالا بردنِ سقف فکر کن، و نسخهٔ دو دقیقه‌ای را به‌عنوان کف نگه دار.")+"</p></div>";
   }
-  setHTML($("#sc-progress"),h);
-  drawCurve(tot);
+  return h;
+}
+/* the canvases need to be in the document before anything is painted on them */
+function progressPaint(){
+  drawCurve(totalVotes());
   drawHabitCharts();
   drawStartChart();
 }
@@ -7393,7 +7460,7 @@ function renderGuide(){
     + '<p class="foot" style="margin-top:24px">'
     + T("Framework from <em>Atomic Habits</em> by James Clear (2018). This app is a personal practice tool, not the book &mdash; the wording and every example here are ours.",
         "چارچوب برگرفته از <em>عادت‌های اتمی</em> نوشتهٔ جیمز کلیر (۲۰۱۸). این اپ یک ابزارِ تمرینِ شخصی است، نه خودِ کتاب &mdash; نگارش و تمامِ مثال‌های اینجا از ماست.")+"</p>";
-  setHTML($("#sc-guide"),h);
+  setHTML($("#sc-guide"),subNavHTML("guide")+h);
 }
 var LAWPAL_FA={
   obvious:     ["#1A4B8C","#4FC9BC","#1A4B8C"],
@@ -7840,9 +7907,7 @@ function importIcs(file){
 /* ─────────── render ─────────── */
 function renderAll(){
   if(view==="today") renderToday();
-  else if(view==="start") renderStart();
   else if(view==="habits") renderHabits();
-  else if(view==="progress") renderProgress();
   else if(view==="guide") renderGuide();
   else if(view==="selftest") renderSelfTest();
   else if(view==="fit") renderFit();
@@ -7902,6 +7967,7 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-save")) return saveEditor(d.save);
   if(d.pro) return proBuy();
   if(d.remind) return remindersSet(d.remind==="1");
+  if(d.sub) return go(d.sub);
   if(d.obstart) return obStart();
   if(d.obid){ obSoak(); OB.ident = (OB.ident===d.obid) ? "" : d.obid; OB.name=""; return obRender(); }
   if(d.obname){ obSoak(); OB.name = (OB.name===d.obname) ? "" : d.obname; return obRender(); }
@@ -8346,7 +8412,7 @@ document.addEventListener("click",function(e){
   /* ── start module ── */
   if(d.stpick){
     if(d.stpick==="open") return openFocusPick();
-    setFocusHabit(d.stpick); closeSheet(); go("start"); openIntention(); return;
+    setFocusHabit(d.stpick); closeSheet(); go("today"); openIntention(); return;
   }
   if(d.stnew){ focusWanted=true; closeSheet(); openEditor(null,"build",null); return; }
   if(d.stdrop){
@@ -8509,7 +8575,7 @@ $("#veil").addEventListener("click",function(e){ if(e.target===this){ saveDraft(
 
 if(window.matchMedia){
   var mq=window.matchMedia("(prefers-color-scheme: dark)");
-  var onScheme=function(){ if(view==="progress") drawCurve(totalVotes()); drawSparks(); };
+  var onScheme=function(){ if(view==="habits") drawCurve(totalVotes()); drawSparks(); };
   if(mq.addEventListener) mq.addEventListener("change",onScheme);
   else if(mq.addListener) mq.addListener(onScheme);
 }
@@ -8525,7 +8591,7 @@ document.addEventListener("visibilitychange",function(){
 });
 /* sweep hourly so an identity's day runs out even while the app stays open */
 setInterval(function(){ if(pruneIdentities()){ persist(); renderAll(); } }, 3600000);
-window.addEventListener("resize",function(){ if(view==="progress") drawCurve(totalVotes()); });
+window.addEventListener("resize",function(){ if(view==="habits") drawCurve(totalVotes()); });
 
 var FAVICON={
   modern:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAMHUlEQVR4nHWXeXCc5X3HP++1972rW1rJlmVJtiXfB9iYYHMU4hrjYM4QzEAnhAxuILRpJyFtxgmpw4QyJS2BNhOKyTiUmhylGGOMTxkfMdj4knVZkq2Vdeyu9t599z06u7JL+aM785udeffZ5/v9He/zfL/CbTcfME1TxzQ1oPRtYKJD6Rkapd8kSUIQIJaNImoJtGKMVCJK/dwKBBGunBnD4/djsbgxBR+hgFj+n26ogAGmgWFoGIaOrhfRDQ1dnw55GvxalIGnCZhGEVkWMZHJZEaYjJ3jkRk17LhwnKvZDKgCYY8XURSJTg4QTShUB1UeXpdl+65Oqqtq8Xi8YEJRKyKIJoJpIAgmQokUBkJp91Lmhnk942kimBqSpDAZnyQeO0QyeRFRsnHG78XinEd7uBJFsiKNZcqbzV/y5+h6nqx6lbODQ8SiV5iYGCQQrKaqLkzQ7aGg5kCYBp4OsxzilypgTJdclBSujp/mgbUvYrf2EgqtYFbz1yiEm3nwyRUYWZGJSJxNm9vZ9NgcJkZiGBrcW2OjEF3EvIWrqa2fgTWfY53FQuTqFWRZugZcSnQa3MRALmV/PetSBUqZRyL7uBI5wMcnZlFXtYyMXo82VcRiT7Lk9rmcyQxitVSQagFJELnxyTq0YoHF8RSnz0+hTQapqqjFXlfBobExevovUshnqK2tQdPMcpunw/zyDAhIDPTuIpY6Ql3NMi4lVvHc7AFynl525Hw0PVjHcWuKJU8s4cLxy9hmBhEFAXk8zbIbm+nPqcwfmCT66jHuuXMxFlPhX365n6aGBi4PD5FLZalvrMMoDWVp1kzjOoEipi6hWfpZ+a0QB/55ET7PavRCgQMOWH5HA3esmsXZj8awZ3XiVyL8octFJjeCYJp8cFSm0j+CO+Th3FCa+19Zj328yIG3jmJTwVLXQKpQ5IbNC+j/aBhTN8vgJRJyqe+CIJJXxxkc/B1Zs5OVX7kJp1fjTN8o8vqZTNxcjzyRpDvioz9uw8gl8LbP4FjvEBgG3vYa3t1/DkOEYhbWrilgNLqpXNmA9cIYzalJqqucdB8cJNIzRHVVTXkmSq+laJR6b5qMju9HzeXIDYexuQU2PN7E8hdmoDtt7PpVlBOfpDDtNsZdAToyHtwDF1krKKwRFHyX+5mX9zJqdWPYLHzwwSAv/fRPFJwuvrb1VtaFDKyKSXokT7GgMjkZxTAMTMNAFgWZTHaYxNQ5gpWrCNXM4sSebrJr0rTd1kY+M0rC1sK44WJNLMLkxCB3hRfwl95qJLu1fEChqfRORUj2HKdCsfHHiAOrnsbvgoZ5jRx/7GaOfWcXfq8X1esjkYiTyzuQZRlhwaI3zdniRVpsGd6Luam0W8kvEKnbWMXEmBW9qJOeCJE0NDaZAR6bs4qz4xG6ej7hfP95EGHurDmsbr+BhY21vH7iAP8e7ccrSISbNCwWhY42L6d2HCfVHWNs0mTT6i7ODFTy6cV6hGULXzMvD23Hbm9iSVMzW9pibL+zmUxTFSffd5BpaCN8qYenlJlUVs9kX/ceXtn5j4SbAtyweC6CIHD05HkGB2N85/4t3LHgdqLRy7zQ18VZm5fg1AhPb2lHSRW40VrPP2z9DaePnUTVRByuALKqjpHOT+L0L2JgqprvZ/M0z6zAqRTxe0awRjwoahF/qIGDFw/y8s4f8erPf8gjG9dz8OgFSp/XXmznt3/4b/7imR8jyza+0nYjNgNqMklamgWCQSsFj4Of/P1bdJ+4hC75ySTiWG0qYnTqKqmsjMMSIj4RJ2XYGRtJcPAdK+NKJ4GpON91ryRjqPzTOy/w4x88Q32wjV37T7Ljt1F2vB1j94FPqQ208LO/e4aX3voZSTXP1s67qdM1Ph1zsPUHRxnovkJK1YnpBooikNbzJLNZxM5ZYzx+TwHBIvHw02Ha76vAGrTjCGgo2LhiMxgnz/7jH9LYGuKx+zfwx/e7eePfCvjMs/g5w5tvFPmvD3r5xqZ1NLdXsbdrL5F8igEtg2goVNXaCTSFWH1rC4/6DIRCmkfnLKYzUIkYS+SIjFuRRZPKRic2pw1LyEqoeoL8YA/3x0O0eMKcn7jA/LbZeF1OKmoC1Do+49nV23n2preodZykotqP0+FgYftszl69QHtFmKeCnRRHh1m80IWvzodVM6h1yOVbcSSTZCqfRe4ZEkmmbcydLbNtyyHC3/MijPq40tuKtbWa/+i9QGcsBhkTh9fK2787Qte+HPMaBMo3kChgUQSOHFJ5t/EoDo8FsnlGJuK8evUkcriJX2+/zD0JFUXT2HkpRchlZ9+VPqyShGi3KihmEgMVxWujIJi4ZzqpqB4mP9LHTVE3AcVLY3g2x7pOsXRFKw88amdcncMLu7/OT3c/zJg6l/seUli6vJVPjpymqbGFSoePu2xNaNERbljuJNxZRy6ZQUomMTQVS9GcJmCxeKhpqyVXmOCvZsfYWFoQslDRmsdqmHTVGuwcO8zahtvovRzl4KEuHtm4Cr04ih7oQPN3oqmjPLRhJYePHKV7cJw7W27jzbN72KVfxS6ILL2lBnvQyldvWsG2155FLeapaa8pqynZ4Qqx4MEwJ7aPcCjiIDqooo0nuPSxiOapIm/EcU3pBJsreajjSZ56/kcUcgU2P97BDatay6/hsa4efrX9Xbb8ZBubF22hMlCJNyKRooim2nj39TNs/GYH7719CrUngdVpZcV9y/noF7sROtp+aPb2vo3bW4+v+maykQje57xUrWwmP5gg3h3AqruZNaXwVHgDOz9/h+2nX6ZzTpj21tnlg6j7Yi+nzl1m85Kn+frKTbz42Q7OCTE0Mc3Cm91UtdUxfGqAD5/YgcNrKx/fhWwBp8eGLEkWAsGZxJO9eDJj1M92sbS1hUs+EbPGitrjJhry0xiNs2fgMAtmrOHGmbez6/N36D48AAI0edfw7QfvJY/G++cOo2lF+p0CvrRIcGYQv0fB/+kwfbVuxlSRYi6LzWUpKyTZMIrYHQ0Usv2oiUEW3buOOXqIo3/6FEn2osjjVBVHuBAIcVDp5pGRPEFrgFvnb8IrOhAkSJlZ+ib7ieYn+aV0kkrZxvxKjZSiMj44RXJkkkV7LrBQEPjYnsaKSUETMEoCtaP1b8ykWmCRK0GrS+H1/jhOyYEg5HG/PJ/ajkrU7kkGuuoRZAv+8TjDHpW1k1VExXS5BQHNxm7XEI1pK+NOBb2Q466HPVTOq6P/0EUOf+tdDKtMOmbwvUfHONNnY/cnLjxODbmk0Z2yxNmUxId9e7EoftzVy8irGut2XKDPhMsVPmzGCKE2kzHFisuYQVeiBwLBaT050Y/DFibnjbC406TvYJK8rQJxTGW5XsUxWULUBbAVeGWHB1mRcNo1NN1ALAlR3SggyQ68njkUCqP0DJ3FrZm0DmXp+cXnpHf1ErxHxrsihMutIsUvMu9ukHNxLLkpljzgxJodJBgQqLuliSV/3cHIe6fZ+/2dhBU/3koPkehEWYiKkjitiK9pQqGteUvZGZWUkSQJDF+5yIZbzpPMhtl3toWQYFK0Zrj3pbsZ8qpEEnEcNT7sYT+prtGyMQkuDqGNplEzGtUTGSr29vLm3j708TxxMvxZcxshi4O3ez/DZ3eUndG0AzOmRel1aa5rOgH/DKbSBYYiQ5DRMYKN2GQbqzzNdG17g0uXJlj6QDNhSeJE0IGYV1noCzLcH+fwtj3McCp8O6WW7398Fhy5PKPJGKpTwyLLZR14HbwkBYWWGd80p8sxbUoEwSCdlSgUIhTVPkxTJNzWQSamYWYk0pLABiVLp1fm+UgBIzHFyzue58S+z/jNv76PK+BGkou4gw6uDo0iIlAUSiYMnLKCXpqZay0otUSY1fTENXP6BTOx5GCEEokUOTXC+r9dx3s//z3FDFhsPiRMpNIq2Yapa0gyFA0DvZBBK+aweW189bsb+P3W/wRTRBJLHtNAN74MXnomNDc+do3AtF/7ojwlo1JiblLITaFqcXQtTTqf4rkV6zk80s+Jq/2gO1g2L8/qxQW2/dqF21HKWQFkZEX+3/2mAb8MXh7CmeFvlFvwf8G/WDztlsu3hmliGCqFYppGl5uJbJxYLlXOMOAVCPlEBkYsKHJpykvES7K75AP/f/AS5v8AzBpFQPXxhO0AAAAASUVORK5CYII=",
