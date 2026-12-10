@@ -712,6 +712,13 @@ button,input,textarea,select{font:inherit;color:inherit}
 .prowall h3 svg{width:15px;height:15px;color:var(--accent)}
 .prowall .prowhy{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 0}
 .prowall .btn{margin-top:14px}
+.about{margin:26px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+.about summary{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);cursor:pointer;padding:5px 0;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:" +";opacity:.6}
+.about[open] summary::after{content:" \2212"}
+.about p{font-size:12.5px;line-height:1.75;color:var(--dim);margin:11px 0}
 .contact{margin:9px 0 0;font-family:var(--f-mono);font-size:12.5px;word-break:break-all}
 .contact a{color:var(--accent);text-decoration:none}
 .contact a:hover{text-decoration:underline}
@@ -2768,7 +2775,13 @@ function fullDetail(h){
    One screen's worth of state lives outside S: which view of the tab is open.
    Answers themselves go straight into S.testDraft on every tap. */
 var stView={mode:"home",key:null,id:null};
+/* The short line sits beside a score, where somebody could mistake it for a
+   diagnosis. The long version lives in About, which is where the rest of the
+   small print went. */
 function stCaveat(){
+  return T("Self-reflection, not diagnosis.","خودشناسی است، نه تشخیص.");
+}
+function stCaveatFull(){
   return T("Unvalidated Persian translation, no Iranian norms. For self-reflection, not diagnosis.",
            "ترجمه‌ی فارسی اعتبارسنجی‌نشده است و هنجارِ ایرانی ندارد. این‌ها برای خودشناسی‌اند، نه تشخیص.");
 }
@@ -2854,9 +2867,7 @@ function stHomeHTML(){
     h+="</div>";
   });
 
-  h+='<p class="stcaveat">'+esc(stCaveat())+"</p>"
-   + '<p class="stcaveat">'+T("The retest interval is a setting of this app, not a rule of these instruments. Change it in Settings.",
-       "فاصله‌ی آزمونِ دوباره تنظیمِ همین برنامه است، نه قاعده‌ای از خودِ این آزمون‌ها. در تنظیمات عوضش کن.")+"</p>";
+  /* the home screen shows no score, so it needs no caveat; both lines are in About */
   return h;
 }
 
@@ -3505,9 +3516,7 @@ function renderNine(){
     + '<hr class="rule"><div class="sec" style="margin-top:0"><h2>'
     + T("Happiness &mdash; where the spirit lands","خوشبختی — دل کجا بند می‌شود")+"</h2></div>"
     + nNight()
-    + '<p class="foot" style="margin-top:24px">'
-    + T("Framework after Sandeep Swadia&rsquo;s nine habits. The sources for each claim are at the end of the Guide.",
-        "چارچوب بر پایهٔ نُه عادتِ ساندیپ سوادیا. منبعِ هر ادعا در انتهای راهنما آمده است.")+"</p>";
+;
   setHTML($("#sc-nine"),h);
   if(S.nine.wave) waveTick(); else clearInterval(nWaveT);
 }
@@ -4439,8 +4448,7 @@ function fitIntro(){
     + (seen? '<button class="btn ghost wide" data-freset="1" style="margin-top:9px">'+T("Start over","از اول")+"</button>" : "")
     + (F.doneAt? '<button class="btn line wide" data-fgo="result" style="margin-top:9px">'+ic("chart")
         + T("See the last result","نتیجه‌ی قبلی را ببین")+"</button>" : "")
-    + '<p class="foot" style="margin-top:22px">'+T("A tool for thinking about yourself, not a standardised psychometric test. What comes out is an interpretation, not a verdict.",
-        "ابزارِ خودشناسی است، نه آزمونِ استانداردِ روان‌سنجی. نتیجه یک تحلیل است، نه تشخیصِ قطعی.")+"</p>";
+    ;  /* the caveat waits for the result, where there is something to caveat */
 }
 
 /* ── chapter 1: the pad ── */
@@ -7628,6 +7636,24 @@ function renderSettings(){
     + T(totalVotes()+" votes", totalVotes()+" رأی")+" &middot; "
     + T(S.readings.length+" readings", S.readings.length+" عدد")+" &middot; "
     + T(S.urges.length+" urges", S.urges.length+" وسوسه")+"</p>";
+
+  /* the small print, out of everyone's way. A reader who wants it will open
+     it; a reader who does not should never have to step over it. */
+  h+='<details class="about"><summary>'+T("About this app","درباره‌ی این برنامه")+"</summary>"
+    + '<p>'+T("Cast a Vote is built on the four laws in James Clear&rsquo;s <i>Atomic Habits</i>. The book is his; this app, its wording and every number it computes are not his work and he has no part in it.",
+        "«یک رأی بینداز» بر پایه‌ی چهار قانونِ کتاب <i>عادت‌های اتمی</i> از جیمز کلیر ساخته شده. کتاب مالِ اوست؛ این برنامه، متن‌هایش و هر عددی که حساب می‌کند کارِ او نیست و او در آن نقشی ندارد.")+"</p>"
+    + '<p>'+T("The Nine tab follows a framework by Sandeep Swadia.",
+        "تبِ «نُه عادت» بر پایه‌ی چارچوبی از ساندیپ سوادیا است.")+"</p>"
+    + '<p>'+stCaveatFull()+"</p>"
+    + '<p>'+T("Find Your Fit is a tool for thinking about yourself, not a standardised psychometric test. What comes out is an interpretation, not a verdict.",
+        "«استعدادیابی» ابزارِ خودشناسی است، نه آزمونِ استانداردِ روان‌سنجی. نتیجه یک تحلیل است، نه تشخیصِ قطعی.")+"</p>"
+    + '<p>'+T("The retest interval is a setting of this app, not a rule of these instruments.",
+        "فاصله‌ی آزمونِ دوباره تنظیمِ همین برنامه است، نه قاعده‌ای از خودِ این آزمون‌ها.")+"</p>"
+    + '<p>'+T("Every paper each number leans on is listed at the end of the Guide.",
+        "منبعِ هر عددی که اینجا می‌بینی، در انتهای راهنما آمده است.")+"</p>"
+    + '<p>'+T("Your data never leaves this device unless you export it yourself.",
+        "داده‌هایت از این دستگاه بیرون نمی‌روند، مگر خودت بیرون‌شان ببری.")+"</p></details>";
+
   setHTML($("#sc-settings"),h);
 }
 function saveFile(name,text,mime){
