@@ -9,6 +9,7 @@
     "@capacitor/core": "^7.0.0"
   },
   "dependencies": {
+    "@capacitor/local-notifications": "^7.0.0",
     "capacitor-poolakey": "file:./capacitor-poolakey"
   }
 }

@@ -2414,7 +2414,7 @@ function loadLocal(){
   return blank();
 }
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function touch(){ pruneIdentities(); S.updatedAt=Date.now(); persist(); pushCloud(); }
+function touch(){ pruneIdentities(); S.updatedAt=Date.now(); persist(); pushCloud(); notifLater(); }
 
 var cloudDoc=null, pushTimer=null, dl=null;
 function pushCloud(){
@@ -7597,6 +7597,24 @@ function renderSettings(){
     + '<button type="button" data-stcheck="1" aria-pressed="'+dcOn+'">'+T("Ask when a day slips","بپرسد")+"</button>"
     + '<button type="button" data-stcheck="0" aria-pressed="'+(!dcOn)+'">'+T("Never ask","نپرسد")+"</button></div></div>";
 
+  if(canRemind()){
+    var ron=remindersOn(), nplan=notifPlan().length;
+    h+='<div class="panel"><h3 style="margin-bottom:9px">'+T("Reminders","یادآوری")+'</h3>'
+      + tip(1,'<p class="d" style="margin-bottom:11px">'
+      + T("Every slot with a time on it becomes a weekly reminder. Nothing to set up here &mdash; change a habit's time and the reminders follow. Each one carries a Done button, so a habit can be ticked without opening the app.",
+          "هر نوبتی که ساعت دارد، یک یادآوریِ هفتگی می‌شود. چیزی برای تنظیم نیست &mdash; ساعتِ عادت را عوض کنی، یادآوری هم دنبالش می‌آید. هر کدام دکمهٔ «شد» دارد، پس می‌شود بدون باز کردنِ برنامه عادت را زد.")+"</p>")
+      + '<div class="seg">'
+      + '<button type="button" data-remind="1" aria-pressed="'+ron+'">'+T("Remind me","یادآوری کن")+"</button>"
+      + '<button type="button" data-remind="0" aria-pressed="'+(!ron)+'">'+T("Stay quiet","ساکت باش")+"</button></div>";
+    if(ron) h+='<p class="stcount" style="margin-top:10px">'
+      + (nplan ? T(nplan+" reminders a week", N(nplan)+" یادآوری در هفته")
+               : T("No habit has a time on it yet","هنوز هیچ عادتی ساعت ندارد"))+"</p>";
+    if(ron) h+='<p class="foot" style="margin-top:12px;text-align:start">'
+      + T("If reminders stop arriving, the phone is killing the app in the background. In Settings &rsaquo; Apps &rsaquo; Cast a Vote, set battery use to unrestricted. Xiaomi, Samsung and Huawei phones are the strict ones.",
+          "اگر یادآوری‌ها نیامدند، گوشی دارد برنامه را در پس‌زمینه می‌کُشد. در تنظیمات &rsaquo; برنامه‌ها &rsaquo; یک رأی بینداز، مصرف باتری را روی بدون محدودیت بگذار. شیائومی و سامسونگ و هوآوی سخت‌گیرترند.")+"</p>";
+    h+="</div>";
+  }
+
   h+='<div class="panel"><h3>'+T("Getting in touch","تماس")+'</h3>'
     + '<p class="d">'+T("Something broken, something missing, or a question: write and you will get an answer.",
         "چیزی خراب است، چیزی کم است، یا سوالی داری: بنویس، جواب می‌گیری.")+"</p>"
@@ -7712,6 +7730,7 @@ document.addEventListener("click",function(e){
   if(d.timer) return openTimer(d.timer);
   if(t.hasAttribute("data-save")) return saveEditor(d.save);
   if(d.pro) return proBuy();
+  if(d.remind) return remindersSet(d.remind==="1");
   if(d.stgo) return stStart(d.stgo);
   if(d.stset){ var sp=d.stset.split("|"); return stSet(+sp[0],+sp[1]); }
   if(d.stdone) return stFinish();
@@ -8383,6 +8402,113 @@ function proSet(active){
   renderAll();
 }
 /* the bridge, or null wherever there is no Bazaar to talk to */
+/* ────────── reminders ──────────
+   A habit tracker that never speaks first is a diary. The slots already say
+   when each habit happens, so there is nothing to ask the user: every slot
+   with a time becomes one weekly alarm per day it falls on.
+
+   Capacitor's own plugin, not an Android-only one, because the iOS build will
+   want exactly this and `on`/`repeats` is the form both platforms understand. */
+var NOTIF_CAP = 190;        /* Android stops honouring alarms long before this */
+var NOTIF_CHANNEL = "habits";
+
+function notifApi(){
+  try{ return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications)||null; }
+  catch(e){ return null; }
+}
+function canRemind(){ return !!notifApi(); }
+function remindersOn(){ return !!(S.settings&&S.settings.remind); }
+
+/* a stable id per habit, slot and weekday, so a reschedule replaces the old
+   alarm instead of stacking a second one on top of it */
+function notifId(hid, si, d){
+  var k=hid+"|"+si+"|"+d, h=0;
+  for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))|0;
+  return Math.abs(h)%2000000000 + 1;
+}
+function notifPlan(){
+  var out=[];
+  activeHabits().forEach(function(x){
+    if(x.kind==="break" || x.mode!=="habit") return;
+    (x.slots||[]).forEach(function(sl,si){
+      var t=String(sl.time||"").split(":");
+      var hh=+t[0], mi=+t[1];
+      if(!isFinite(hh)||!isFinite(mi)||t.length<2) return;
+      (sl.days||[]).forEach(function(d){
+        if(out.length>=NOTIF_CAP) return;
+        out.push({
+          id: notifId(x.id,si,d),
+          title: x.name,
+          body: sl.label || x.identity
+                || T("A vote for the person you are becoming.","یک رأی به نامِ کسی که داری می‌سازی."),
+          /* weekday is 1-based and starts at Sunday, where getDay() is 0-based */
+          schedule: { on:{ weekday:d+1, hour:hh, minute:mi }, repeats:true, allowWhileIdle:true },
+          channelId: NOTIF_CHANNEL,
+          actionTypeId: "HABIT",
+          extra: { habitId:x.id }
+        });
+      });
+    });
+  });
+  return out;
+}
+/* cancel everything, then lay down the current plan. Replacing wholesale is
+   cheaper to reason about than working out which alarms an edit invalidated,
+   and the list is small. */
+function notifSync(){
+  var api=notifApi(); if(!api) return;
+  api.getPending().then(function(r){
+    var old=((r&&r.notifications)||[]).map(function(z){ return {id:z.id}; });
+    return old.length ? api.cancel({notifications:old}) : null;
+  }).then(function(){
+    if(!remindersOn()) return null;
+    var plan=notifPlan();
+    return plan.length ? api.schedule({notifications:plan}) : null;
+  }).catch(function(){});
+}
+var notifTimer=null;
+function notifLater(){ clearTimeout(notifTimer); notifTimer=setTimeout(notifSync,1200); }
+
+/* asking is a one-time cost, so only ask when the user turns reminders on */
+function remindersSet(on){
+  var api=notifApi(); if(!api) return;
+  if(!on){
+    S.settings.remind=false; touch(); renderAll(); notifSync(); return;
+  }
+  api.requestPermissions().then(function(r){
+    if(!r || r.display!=="granted"){
+      toast(T("Android did not allow notifications","اندروید اجازه‌ی اعلان نداد"));
+      return;
+    }
+    S.settings.remind=true; touch(); renderAll(); notifSync();
+  }).catch(function(){});
+}
+/* set up once at boot: the channel decides whether a reminder makes a sound,
+   and the actions are what let someone tick a habit without opening the app */
+function notifInit(){
+  var api=notifApi(); if(!api) return;
+  try{
+    if(api.createChannel) api.createChannel({
+      id:NOTIF_CHANNEL, name:T("Habit reminders","یادآوری عادت‌ها"),
+      importance:4, visibility:1
+    }).catch(function(){});
+    api.registerActionTypes({ types:[{ id:"HABIT", actions:[
+      { id:"done", title:T("Done","شد") },
+      { id:"miss", title:T("Not today","امروز نه") }
+    ]}]}).catch(function(){});
+    api.addListener("localNotificationActionPerformed", function(ev){
+      var x=ev&&ev.notification&&ev.notification.extra;
+      var hid=x&&x.habitId;
+      if(!hid||!habit(hid)) return;
+      if(ev.actionId==="done"||ev.actionId==="miss"){
+        setStatus(hid, today(), ev.actionId==="done"?"done":"miss");
+        touch(); renderAll();
+      }
+    });
+  }catch(e){}
+  notifSync();
+}
+
 function bz(){
   try{ return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Poolakey)||null; }
   catch(e){ return null; }
@@ -8525,6 +8651,7 @@ applyLang();
 applyTheme();
 installManifest();
 registerSW();
+notifInit();
 proRefresh();
 drawGround();
 renderTabs();
