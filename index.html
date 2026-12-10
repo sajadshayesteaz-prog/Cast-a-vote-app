@@ -712,6 +712,15 @@ button,input,textarea,select{font:inherit;color:inherit}
 .prowall h3 svg{width:15px;height:15px;color:var(--accent)}
 .prowall .prowhy{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 0}
 .prowall .btn{margin-top:14px}
+.wglist{display:flex;flex-direction:column;gap:6px}
+.wgrow{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  padding:9px 13px;cursor:pointer;text-align:start}
+.wgrow b{font-size:13px;color:var(--ink);font-weight:500}
+.wgrow span{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--turq)}
+.wgrow.off{opacity:.5}
+.wgrow.off span{color:var(--dim)}
 .bklist{display:flex;flex-direction:column;gap:6px}
 .bkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;
   background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
@@ -7824,6 +7833,8 @@ function renderSettings(){
     + '<button type="button" data-stcheck="1" aria-pressed="'+dcOn+'">'+T("Ask when a day slips","بپرسد")+"</button>"
     + '<button type="button" data-stcheck="0" aria-pressed="'+(!dcOn)+'">'+T("Never ask","نپرسد")+"</button></div></div>";
 
+  if(wgApi()) h+=wgPanelHTML();
+
   if(canRemind()){
     var ron=remindersOn(), nplan=notifPlan().length;
     h+='<div class="panel"><h3 style="margin-bottom:9px">'+T("Reminders","یادآوری")+'</h3>'
@@ -7975,6 +7986,14 @@ document.addEventListener("click",function(e){
   if(d.pro) return proBuy();
   if(d.remind) return remindersSet(d.remind==="1");
   if(d.bk) return bkRestore(d.bk);
+  if(d.wgshow) return wgSet("show", d.wgshow);
+  if(d.wgtick) return wgSet("tick", d.wgtick==="1");
+  if(d.wgtally) return wgSet("tally", d.wgtally==="1");
+  if(d.wghide){
+    var hd=wgCfg().hide.slice(), hi=hd.indexOf(d.wghide);
+    if(hi>-1) hd.splice(hi,1); else hd.push(d.wghide);
+    return wgSet("hide", hd);
+  }
   if(d.sub) return go(d.sub);
   if(d.obstart) return obStart();
   if(d.obid){ obSoak(); OB.ident = (OB.ident===d.obid) ? "" : d.obid; OB.name=""; return obRender(); }
@@ -8666,6 +8685,109 @@ function proSet(active){
   renderAll();
 }
 /* the bridge, or null wherever there is no Bazaar to talk to */
+/* ────────── home-screen widgets ──────────
+   A widget is the shortest path there is: see the day and tick it without the
+   app ever opening. The widgets cannot read localStorage, so the slice they
+   need is mirrored out to the native side whenever anything changes, and the
+   taps they collect are drained back in here, where the real log lives.     */
+function wgApi(){
+  try{ return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Widget)||null; }
+  catch(e){ return null; }
+}
+function wgCfg(){
+  var c=(S.settings&&S.settings.widget)||{};
+  return {
+    show: c.show==="all" ? "all" : "today",
+    tick: c.tick!==false,
+    tally: c.tally!==false,
+    hide: Array.isArray(c.hide) ? c.hide : []
+  };
+}
+function wgSet(k,v){
+  if(!S.settings.widget) S.settings.widget={};
+  S.settings.widget[k]=v;
+  touch(); renderAll(); wgSync();
+}
+/* The widgets are the user's, not mine: what they carry and which habits they
+   leave out is decided here rather than guessed. */
+function wgPanelHTML(){
+  var cfg=wgCfg(), all=activeHabits();
+  var h='<div class="panel"><h3 style="margin-bottom:9px">'+T("Home-screen widgets","ویجت‌های صفحهٔ خانه")+"</h3>"
+    + tip(1,'<p class="d" style="margin-bottom:12px">'
+    + T("Two of them: a small tally, and a list you can resize &mdash; the taller you make it, the more habits it shows, up to six. Add them by holding a blank spot on the home screen.",
+        "دوتا هستند: یک شمارشِ کوچک، و یک فهرست که اندازه‌اش را خودت عوض می‌کنی &mdash; هرچه بلندترش کنی عادت‌های بیشتری نشان می‌دهد، تا شش تا. برای افزودن، روی جای خالیِ صفحهٔ خانه نگه دار.")+"</p>")
+    + '<p class="ob-lbl" style="margin-top:0">'+T("Which habits","کدام عادت‌ها")+"</p>"
+    + '<div class="seg">'
+    + '<button type="button" data-wgshow="today" aria-pressed="'+(cfg.show==="today")+'">'+T("Today&rsquo;s only","فقط امروز")+"</button>"
+    + '<button type="button" data-wgshow="all" aria-pressed="'+(cfg.show==="all")+'">'+T("All of them","همه")+"</button></div>"
+    + '<p class="ob-lbl">'+T("Ticking from the widget","تیک زدن از ویجت")+"</p>"
+    + '<div class="seg">'
+    + '<button type="button" data-wgtick="1" aria-pressed="'+cfg.tick+'">'+T("Let me tick","بگذار تیک بزنم")+"</button>"
+    + '<button type="button" data-wgtick="0" aria-pressed="'+(!cfg.tick)+'">'+T("Just show me","فقط نشانم بده")+"</button></div>"
+    + '<p class="ob-lbl">'+T("The count","شمارش")+"</p>"
+    + '<div class="seg">'
+    + '<button type="button" data-wgtally="1" aria-pressed="'+cfg.tally+'">'+T("Show it","نشان بده")+"</button>"
+    + '<button type="button" data-wgtally="0" aria-pressed="'+(!cfg.tally)+'">'+T("Hide it","پنهان کن")+"</button></div>";
+  if(all.length){
+    h+='<p class="ob-lbl">'+T("Leave one out","یکی را بیرون بگذار")+"</p>"
+      + '<div class="wglist">'+all.map(function(x){
+          var off=cfg.hide.indexOf(x.id)>-1;
+          return '<button type="button" class="wgrow'+(off?" off":"")+'" data-wghide="'+esc(x.id)+'">'
+            + "<b>"+esc(x.name)+"</b><span>"+(off?T("hidden","پنهان"):T("showing","هست"))+"</span></button>";
+        }).join("")+"</div>";
+  }
+  var shown=wgRows().length;
+  h+='<p class="stcount" style="margin-top:11px">'
+    + (shown ? T(shown+" on the widget right now", N(shown)+" مورد الان روی ویجت است")
+             : T("Nothing would show right now","الان چیزی نشان داده نمی‌شود"))+"</p>";
+  return h+"</div>";
+}
+function wgRows(){
+  var d=today(), cfg=wgCfg();
+  var list = cfg.show==="all" ? activeHabits() : todaysHabits();
+  return list.filter(function(x){ return cfg.hide.indexOf(x.id)<0; })
+    .map(function(x){ return { id:x.id, name:x.name, done: !!GOOD[statusOf(x.id,d)] }; });
+}
+function wgSync(){
+  var api=wgApi(); if(!api) return;
+  var cfg=wgCfg(), rows=wgRows();
+  var done=rows.filter(function(r){ return r.done; }).length;
+  var body;
+  try{
+    body=JSON.stringify({
+      date: today(),
+      title: cfg.show==="all" ? T("Every habit","همهٔ عادت‌ها") : T("Today","امروز"),
+      label: T("cast today","رأی امروز"),
+      empty: T("Nothing scheduled","چیزی در برنامه نیست"),
+      tick: cfg.tick,
+      total: cfg.tally ? rows.length : 0,
+      done: cfg.tally ? done : 0,
+      rows: rows
+    });
+  }catch(e){ return; }
+  try{ api.sync({payload:body}).catch(function(){}); }catch(e){}
+}
+/* Taps made on the home screen are only a promise until they land here: the
+   widget does not know about per-day targets, breaks or anything else, so the
+   app does the real sums and the widget is corrected on the way out. */
+function wgDrain(){
+  var api=wgApi(); if(!api) return;
+  api.takePending().then(function(r){
+    var arr=[];
+    try{ arr=JSON.parse((r&&r.pending)||"[]"); }catch(e){}
+    var n=0;
+    arr.forEach(function(z){
+      if(!z||!z.id||!z.date) return;
+      var hb=habit(z.id); if(!hb||hb.archived) return;
+      if(GOOD[statusOf(z.id,z.date)]) return;      /* already counted */
+      setStatus(z.id, z.date, hb.kind==="break" ? "clean" : "done");
+      n++;
+    });
+    if(n){ touch(); renderAll(); toast(T(n+" ticked from the widget", N(n)+" مورد از ویجت ثبت شد")); }
+    wgSync();
+  }).catch(function(){});
+}
+
 /* ────────── backups ──────────
    Losing years of this is the one failure nothing else makes up for, and the
    export button only helps the person who remembered to press it. So the app
@@ -8836,7 +8958,10 @@ function notifSync(){
   }).catch(function(){});
 }
 var notifTimer=null;
-function notifLater(){ clearTimeout(notifTimer); notifTimer=setTimeout(notifSync,1200); }
+function notifLater(){
+  clearTimeout(notifTimer);
+  notifTimer=setTimeout(function(){ notifSync(); wgSync(); },1200);
+}
 
 /* asking is a one-time cost, so only ask when the user turns reminders on */
 function remindersSet(on){
@@ -9022,6 +9147,9 @@ installManifest();
 registerSW();
 bkWrite();            /* a copy of how things stood on opening, before any edit */
 notifInit();
+wgDrain();            /* anything ticked on the home screen since we last ran */
+/* coming back from the home screen is exactly when a tap is waiting */
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) wgDrain(); });
 proRefresh();
 drawGround();
 renderTabs();

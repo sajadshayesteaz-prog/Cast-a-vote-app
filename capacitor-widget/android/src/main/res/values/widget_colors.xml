@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the app's own ink and turquoise, so a widget does not look borrowed -->
+    <color name="w_bg">#111C1F</color>
+    <color name="w_ink">#E6F1F2</color>
+    <color name="w_dim">#7E999D</color>
+    <color name="w_turq">#36C7C0</color>
+    <color name="w_line">#223034</color>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "name": "capacitor-widget",
+  "version": "1.0.0",
+  "description": "Home-screen widgets for Cast a Vote, fed from the web layer.",
+  "license": "MIT",
+  "private": true,
+  "capacitor": { "android": { "src": "android" } }
+}
