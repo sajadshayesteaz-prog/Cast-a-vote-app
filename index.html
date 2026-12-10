@@ -712,6 +712,28 @@ button,input,textarea,select{font:inherit;color:inherit}
 .prowall h3 svg{width:15px;height:15px;color:var(--accent)}
 .prowall .prowhy{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 0}
 .prowall .btn{margin-top:14px}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.ob-card{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;
+  padding:14px 10px;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:center;
+  line-height:1.4;transition:border-color .12s,background .12s}
+.ob-card.on{border-color:var(--turq);background:var(--wash-turq);color:var(--turq)}
+.ob-list{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.ob-row{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:start}
+.ob-row.on{border-color:var(--turq);background:var(--wash-turq);color:var(--turq)}
+.ob-echo{font-size:15px;color:var(--turq);margin:0 0 10px;font-weight:600}
+.ob-lbl{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);margin:18px 0 8px}
+.ob-times{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.ob-time{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+  padding:9px 15px;font-family:var(--f-mono);font-size:13px;color:var(--ink);cursor:pointer}
+.ob-time.on{border-color:var(--turq);background:var(--wash-turq);color:var(--turq)}
+.ob-days{display:flex;gap:5px}
+.ob-day{flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;
+  padding:10px 0;font-size:11.5px;color:var(--muted);cursor:pointer}
+.ob-day.on{border-color:var(--turq);background:var(--wash-turq);color:var(--turq)}
+.ob-done{display:flex;justify-content:center;margin:6px 0 14px}
+.ob-done svg{width:44px;height:44px;stroke:var(--turq)}
 .about{margin:26px 0 8px;border-top:1px solid var(--line);padding-top:12px}
 .about summary{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--dim);cursor:pointer;padding:5px 0;list-style:none}
@@ -5590,8 +5612,11 @@ function renderToday(){
 
   if(!S.habits.length){
     h+='<div class="empty" style="margin-top:22px"><div class="q">'+T("Who could already get the result you want?","چه آدمی همین حالا می‌تواند نتیجه‌ای را بگیرد که تو می‌خواهی؟")+'</div>'
-      + "<p>"+T("Start with identity, not outcomes. Tap the button below to add the first habit that casts a vote for that person.",
-          "از هویت شروع کن، نه از نتیجه. دکمهٔ پایین را بزن و اولین عادتی را بنویس که به نامِ آن آدم رأی می‌دهد.")+"</p></div>";
+      + "<p>"+T("Start with identity, not outcomes. Three questions and you will have your first habit.",
+          "از هویت شروع کن، نه از نتیجه. سه سؤال، و اولین عادتت ساخته می‌شود.")+"</p>"
+      + '<button class="btn primary wide big-go" data-obstart="1" style="margin-top:16px">'+ic("sunrise")
+      + T("Make my first habit","اولین عادتم را بساز")+"</button>"
+      + '<button class="btn ghost wide" data-new="build" style="margin-top:8px">'+T("I will write it myself","خودم می‌نویسمش")+"</button></div>";
   } else if(!list.length){
     h+='<div class="empty" style="margin-top:22px"><div class="q">'+esc(T("Nothing scheduled for "+DOW_L()[dow(d)], "برای "+DOW_L()[dow(d)]+" چیزی توی برنامه نیست"))+"</div>"
       + "<p>"+T("Rest is part of the schedule. You only break a chain on a day you meant to show up.",
@@ -6178,6 +6203,126 @@ function saveDraft(){
   S.draft=d; S.draft.savedAt=Date.now();
   persist();
 }
+/* ────────── the first habit ──────────
+   Nine tabs and an empty screen is a bad way to meet somebody. This asks three
+   questions and leaves them holding a working habit with a reminder on it.
+
+   Nothing is written until the last step, so closing the sheet costs nothing
+   and there is no half-made habit to migrate. Every answer is optional except
+   the name: the point is the smallest possible distance to a first rep, with
+   the full editor one tap away for anyone who wants all of it.                 */
+var OB = null;
+function obSeeds(){
+  return [
+    { id:"health", t:T("Healthy","سالم"),
+      h:[T("Walk ten minutes","ده دقیقه پیاده‌روی"), T("A glass of water on waking","یک لیوان آب بعد از بیدار شدن"), T("Sleep at the same hour","سرِ یک ساعتِ ثابت خوابیدن")] },
+    { id:"reader", t:T("A reader","کتاب‌خوان"),
+      h:[T("Read one page","یک صفحه خواندن"), T("Twenty minutes, no phone","بیست دقیقه، بدون گوشی"), T("Write down one line I read","یک خط از آنچه خواندم بنویسم")] },
+    { id:"calm",   t:T("Calm","آرام"),
+      h:[T("Three slow breaths","سه نفسِ آرام"), T("Ten minutes of quiet","ده دقیقه سکوت"), T("Write down what is on my mind","آنچه در ذهنم است بنویسم")] },
+    { id:"maker",  t:T("Someone who makes things","سازنده"),
+      h:[T("Work on it for 25 minutes","بیست‌وپنج دقیقه رویش کار کنم"), T("Write one paragraph","یک پاراگراف بنویسم"), T("One small step, every day","هر روز یک قدمِ کوچک")] },
+    { id:"strong", t:T("Strong","قوی"),
+      h:[T("Ten push-ups","ده شنا"), T("Stretch for five minutes","پنج دقیقه کشش"), T("Take the stairs","از پله بروم")] },
+    { id:"tidy",   t:T("In order","منظم"),
+      h:[T("Two minutes of tidying","دو دقیقه مرتب کردن"), T("Empty the inbox","صندوق ورودی را خالی کنم"), T("Lay out tomorrow tonight","شبْ فردا را بچینم")] }
+  ];
+}
+function obStart(){
+  OB = { step:1, ident:"", name:"", time:"", days:[0,1,2,3,4,5,6], madeId:null };
+  obRender();
+}
+function obSug(){
+  var z=obSeeds().filter(function(x){ return x.t===OB.ident; })[0];
+  return z ? z.h : [];
+}
+function obRender(){
+  var h="", st=OB.step;
+
+  if(st===1){
+    h='<p class="law-d">'+T("Habits stick when they prove something about you rather than chase a number. Pick the person; the habit follows.",
+        "عادت وقتی می‌ماند که چیزی را دربارهٔ تو ثابت کند، نه اینکه دنبالِ عددی بدود. آدمش را انتخاب کن؛ عادت خودش می‌آید.")+"</p>"
+      + '<div class="ob-grid">'
+      + obSeeds().map(function(z){
+          return '<button type="button" class="ob-card'+(OB.ident===z.t?" on":"")+'" data-obid="'+esc(z.t)+'">'+esc(z.t)+"</button>";
+        }).join("")
+      + "</div>"
+      + '<div class="f" style="margin-top:14px"><label for="ob-ident">'+T("Or in your own words","یا به زبانِ خودت")+"</label>"
+      + '<input id="ob-ident" type="text" value="'+esc(OB.ident)+'" placeholder="'+esc(T("someone who finishes what they start","کسی که کارش را تمام می‌کند"))+'"></div>'
+      + '<button class="btn primary wide" data-obgo="2" style="margin-top:16px">'+T("Next","بعدی")+"</button>"
+      + '<button class="btn ghost wide" data-obskip="1" style="margin-top:8px">'+T("Skip this","از این رد شو")+"</button>";
+  }
+
+  if(st===2){
+    var sug=obSug();
+    h=(OB.ident? '<p class="ob-echo">'+esc(OB.ident)+"</p>" : "")
+      + '<p class="law-d">'+T("Small enough that you would feel silly skipping it. You can always make it bigger later.",
+          "آن‌قدر کوچک که ردکردنش مسخره باشد. بعداً هر وقت خواستی بزرگش کن.")+"</p>"
+      + (sug.length ? '<div class="ob-list">'+sug.map(function(t){
+            return '<button type="button" class="ob-row'+(OB.name===t?" on":"")+'" data-obname="'+esc(t)+'">'+esc(t)+"</button>";
+          }).join("")+"</div>" : "")
+      + '<div class="f" style="margin-top:14px"><label for="ob-name">'+T("The habit","خودِ عادت")+"</label>"
+      + '<input id="ob-name" type="text" value="'+esc(OB.name)+'" placeholder="'+esc(T("read one page","یک صفحه بخوانم"))+'"></div>'
+      + '<button class="btn primary wide" data-obgo="3" style="margin-top:16px">'+T("Next","بعدی")+"</button>"
+      + '<button class="btn ghost wide" data-obgo="1" style="margin-top:8px">'+T("Back","برگرد")+"</button>";
+  }
+
+  if(st===3){
+    h='<p class="ob-echo">'+esc(OB.name)+"</p>"
+      + '<p class="law-d">'+T("A habit with a time on it gets a reminder. Leave it blank and the habit still works &mdash; it just waits for you to come to it.",
+          "عادتی که ساعت دارد، یادآوری می‌گیرد. خالی بگذاری هم کار می‌کند &mdash; فقط منتظر می‌ماند تا خودت سراغش بروی.")+"</p>"
+      + '<div class="ob-times">'
+      + ["07:00","09:00","12:00","18:00","21:00"].map(function(t){
+          return '<button type="button" class="ob-time'+(OB.time===t?" on":"")+'" data-obtime="'+t+'">'+N(t)+"</button>";
+        }).join("")+"</div>"
+      + '<div class="f" style="margin-top:12px"><label for="ob-time">'+T("Or another time","یا ساعتی دیگر")+"</label>"
+      + '<input id="ob-time" type="time" value="'+esc(OB.time)+'"></div>'
+      + '<p class="ob-lbl">'+T("On which days","کدام روزها")+"</p>"
+      + '<div class="ob-days">'
+      + dowOrder().map(function(di){
+          return '<button type="button" class="ob-day'+(OB.days.indexOf(di)>-1?" on":"")+'" data-obday="'+di+'">'+esc(DOW_S()[di])+"</button>";
+        }).join("")+"</div>"
+      + '<button class="btn primary wide" data-obmake="1" style="margin-top:18px">'+ic("check")+T("Make it","بسازش")+"</button>"
+      + '<button class="btn ghost wide" data-obgo="2" style="margin-top:8px">'+T("Back","برگرد")+"</button>";
+  }
+
+  if(st===4){
+    h='<div class="ob-done">'+ic("check")+"</div>"
+      + '<p class="ob-echo">'+esc(OB.name)+"</p>"
+      + '<p class="law-d">'+(OB.time
+          ? T("It is in. You will be reminded at "+OB.time+", and the first rep counts today.",
+              "ثبت شد. ساعت "+N(OB.time)+" یادآوری می‌گیری، و اولین تکرار از همین امروز حساب است.")
+          : T("It is in. The first rep counts today.","ثبت شد. اولین تکرار از همین امروز حساب است."))+"</p>"
+      + '<button class="btn primary wide" data-obclose="1" style="margin-top:16px">'+T("Done","تمام")+"</button>"
+      + '<button class="btn line wide" data-obmore="1" style="margin-top:8px">'+T("Add the details","جزئیاتش را اضافه کن")+"</button>";
+  }
+
+  openSheet(st===4 ? T("Your first habit","اولین عادتت")
+          : T("First habit","اولین عادت")+" \u00b7 "+N(st)+"/3", h);   /* openSheet escapes, so no entity */
+  var f = st===1 ? $("#ob-ident") : (st===2 ? $("#ob-name") : null);
+  if(f && !OB.ident && st===1) {} else if(f && st===2 && !OB.name) f.focus();
+}
+/* read whatever is typed before moving on, so a typed answer is never lost
+   to a tap on Next */
+function obSoak(){
+  var a=$("#ob-ident"); if(a) OB.ident=a.value.trim();
+  var b=$("#ob-name");  if(b) OB.name=b.value.trim();
+  var c=$("#ob-time");  if(c) OB.time=c.value;
+}
+function obMake(){
+  obSoak();
+  if(!OB.name){ toast(T("Give the habit a name","یک اسم برای عادت بگذار")); return; }
+  var x={ id:uid(), created:today(), archived:false, kind:"build", mode:"habit",
+          name:OB.name, metrics:[], gainPct:1, identityIds:[],
+          slots: OB.time ? [normSlot({days:OB.days.slice(), time:OB.time})] : [] };
+  if(OB.ident){ var o=ensureIdentity(OB.ident); if(o) x.identityIds=[o.id]; }
+  normHabit(x);
+  S.habits.push(x);
+  OB.madeId=x.id;
+  touch(); renderAll();
+  OB.step=4; obRender();
+}
+
 function saveEditor(id){
   var d=readEditor();
   if(!d.vals.name){ toast(T("Give the habit a name","یک اسم برای عادت بگذار")); var n=$("#f-name"); if(n) n.focus(); return; }
@@ -7757,6 +7902,25 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-save")) return saveEditor(d.save);
   if(d.pro) return proBuy();
   if(d.remind) return remindersSet(d.remind==="1");
+  if(d.obstart) return obStart();
+  if(d.obid){ obSoak(); OB.ident = (OB.ident===d.obid) ? "" : d.obid; OB.name=""; return obRender(); }
+  if(d.obname){ obSoak(); OB.name = (OB.name===d.obname) ? "" : d.obname; return obRender(); }
+  if(d.obtime){ obSoak(); OB.time = (OB.time===d.obtime) ? "" : d.obtime; return obRender(); }
+  if(d.obday!==undefined){
+    obSoak();
+    var od=+d.obday, oi=OB.days.indexOf(od);
+    if(oi>-1){ if(OB.days.length>1) OB.days.splice(oi,1); } else OB.days.push(od);
+    return obRender();
+  }
+  if(d.obgo){
+    obSoak();
+    if(d.obgo==="3" && !OB.name){ toast(T("Give the habit a name","یک اسم برای عادت بگذار")); return; }
+    OB.step=+d.obgo; return obRender();
+  }
+  if(d.obskip){ obSoak(); OB.ident=""; OB.step=2; return obRender(); }
+  if(d.obmake) return obMake();
+  if(d.obclose) return closeSheet();
+  if(d.obmore){ var mid=OB.madeId; closeSheet(); return openEditor(mid); }
   if(d.stgo) return stStart(d.stgo);
   if(d.stset){ var sp=d.stset.split("|"); return stSet(+sp[0],+sp[1]); }
   if(d.stdone) return stFinish();
