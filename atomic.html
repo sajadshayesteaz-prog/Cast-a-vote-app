@@ -712,6 +712,12 @@ button,input,textarea,select{font:inherit;color:inherit}
 .prowall h3 svg{width:15px;height:15px;color:var(--accent)}
 .prowall .prowhy{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 0}
 .prowall .btn{margin-top:14px}
+.bklist{display:flex;flex-direction:column;gap:6px}
+.bkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 13px;cursor:pointer;text-align:start}
+.bkrow b{font-size:13px;color:var(--ink);font-weight:500}
+.bkrow span{font-family:var(--f-mono);font-size:10.5px;color:var(--dim)}
 .miles{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 0 18px;scrollbar-width:none}
 .miles::-webkit-scrollbar{display:none}
 .mile{flex:0 0 auto;min-width:92px;border-radius:14px;padding:12px 13px;
@@ -2456,7 +2462,7 @@ function loadLocal(){
   return blank();
 }
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function touch(){ pruneIdentities(); S.updatedAt=Date.now(); persist(); pushCloud(); notifLater(); }
+function touch(){ pruneIdentities(); S.updatedAt=Date.now(); persist(); pushCloud(); notifLater(); bkMaybe(); }
 
 var cloudDoc=null, pushTimer=null, dl=null;
 function pushCloud(){
@@ -7782,6 +7788,7 @@ function renderSettings(){
         "همه‌چیز روی همین دستگاه می‌ماند. اگر به Claude وارد شده باشی، یک نسخهٔ خصوصی همگام می‌شود تا بتوانی روی دستگاهِ دیگری ادامه بدهی.")+"</p>")
     + '<div class="row"><button class="btn primary sm" data-export="1">'+ic("dl")+T("Export backup","گرفتن پشتیبان")+"</button>"
     + '<button class="btn ghost sm" data-import="1">'+T("Import backup","بازگرداندن پشتیبان")+"</button></div>"
+    + bkPanelHTML()
     + '<input type="file" id="importFile" accept="application/json,.json" style="display:none"></div>';
 
   var scOn=scaffoldOn();
@@ -7967,6 +7974,7 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-save")) return saveEditor(d.save);
   if(d.pro) return proBuy();
   if(d.remind) return remindersSet(d.remind==="1");
+  if(d.bk) return bkRestore(d.bk);
   if(d.sub) return go(d.sub);
   if(d.obstart) return obStart();
   if(d.obid){ obSoak(); OB.ident = (OB.ident===d.obid) ? "" : d.obid; OB.name=""; return obRender(); }
@@ -8658,6 +8666,111 @@ function proSet(active){
   renderAll();
 }
 /* the bridge, or null wherever there is no Bazaar to talk to */
+/* ────────── backups ──────────
+   Losing years of this is the one failure nothing else makes up for, and the
+   export button only helps the person who remembered to press it. So the app
+   keeps its own copies: one per day, the last five, written without being
+   asked. Today's is kept current; older days are frozen at the state they
+   ended in, which is what you would want to go back to.
+
+   They live under their own bk_ keys, never inside S, so a restore cannot be
+   restored into itself and migrate() has nothing new to handle.             */
+var BK_KEEP=5, bkLast=0;
+function bkKeys(){
+  var out=[];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k && k.indexOf("bk_")===0) out.push(k);
+    }
+  }catch(e){}
+  return out.sort();
+}
+function bkPrune(){
+  var k=bkKeys();
+  while(k.length>BK_KEEP){ try{ localStorage.removeItem(k.shift()); }catch(e){} }
+}
+function bkWrite(){
+  var body;
+  try{ body=JSON.stringify(S); }catch(e){ return; }
+  var key="bk_"+today();
+  try{ localStorage.setItem(key, body); }
+  catch(e){
+    /* no room left: the oldest copy is the one worth losing */
+    var k=bkKeys();
+    if(k.length && k[0]!==key){
+      try{ localStorage.removeItem(k[0]); localStorage.setItem(key, body); }catch(e2){ return; }
+    } else return;
+  }
+  bkPrune();
+  bkFile(body);
+}
+/* On the phone the same copy also goes to a real file. localStorage dies with
+   the app's data; a file in Documents outlives a reinstall. */
+function bkFile(body){
+  var fs=null;
+  try{ fs=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem)||null; }catch(e){}
+  if(!fs) return;
+  try{
+    fs.writeFile({ path:"cast-a-vote-backup.json", data:body,
+                   directory:"DOCUMENTS", encoding:"utf8", recursive:true })
+      .catch(function(){});
+  }catch(e){}
+}
+function bkMaybe(){
+  var now=Date.now();
+  if(now-bkLast < 3600000) return;   /* an hour between copies is plenty */
+  bkLast=now; bkWrite();
+}
+/* The copies are only worth keeping if going back to one is obvious, so they
+   are listed where somebody looking for their data would look. */
+function bkPanelHTML(){
+  var keys=bkKeys().filter(function(k){ return k!=="bk_undo"; }).reverse();
+  var undo=bkKeys().indexOf("bk_undo")>-1;
+  var h='<hr class="rule" style="margin:18px 0 14px">'
+    + '<p class="ob-lbl" style="margin-top:0">'+T("Copies kept for you","نسخه‌هایی که خودش نگه داشته")+"</p>";
+  if(!keys.length) return h+'<p class="stcount">'+T("None yet &mdash; the first is written when you next make a change.",
+      "هنوز هیچ &mdash; اولی وقتی نوشته می‌شود که تغییرِ بعدی را بدهی.")+"</p>";
+  h+='<p class="stcount" style="margin-bottom:9px">'
+    + T("Written on their own, one a day, the last "+BK_KEEP+" kept. Nothing leaves this device.",
+        "خودبه‌خود نوشته می‌شوند، روزی یکی، "+N(BK_KEEP)+" تای آخر می‌ماند. چیزی از این دستگاه بیرون نمی‌رود.")+"</p>";
+  h+='<div class="bklist">'+keys.map(function(k){
+    return '<button type="button" class="bkrow" data-bk="'+esc(k)+'">'
+      + "<b>"+esc(bkLabel(k))+"</b><span>"+N(bkSize(k))+T(" KB"," کیلوبایت")+"</span></button>";
+  }).join("")+"</div>";
+  if(undo) h+='<button type="button" class="btn ghost sm" data-bk="bk_undo" style="margin-top:9px">'
+    + T("Undo the last restore","آخرین بازگردانی را برگردان")+"</button>";
+  return h;
+}
+function bkLabel(key){
+  if(key==="bk_undo") return T("just before the last restore","درست پیش از آخرین بازگردانی");
+  var d=key.slice(3);
+  if(d===today()) return T("today","امروز");
+  if(d===shift(today(),-1)) return T("yesterday","دیروز");
+  return shortDate(d);
+}
+function bkSize(key){
+  try{ return Math.round((localStorage.getItem(key)||"").length/1024); }catch(e){ return 0; }
+}
+function bkRestore(key){
+  var raw=null;
+  try{ raw=localStorage.getItem(key); }catch(e){}
+  if(!raw){ toast(T("That copy is gone","آن نسخه دیگر نیست")); return; }
+  var o=null;
+  try{ o=JSON.parse(raw); }catch(e){}
+  if(!o){ toast(T("That copy cannot be read","آن نسخه خوانده نمی‌شود")); return; }
+  askConfirm(T("Go back to "+bkLabel(key),"برگرد به "+bkLabel(key)),
+    T("Everything as it is now will be replaced by the copy from "+bkLabel(key)+". A fresh copy of right now is saved first, so this itself can be undone.",
+      "هرچه الان هست با نسخهٔ "+bkLabel(key)+" جایگزین می‌شود. از وضعیتِ همین لحظه اول یک نسخه گرفته می‌شود، پس همین کار هم برگشت‌پذیر است."),
+    T("Go back","برگرد"),
+    function(){
+      /* the state being replaced is worth keeping too */
+      try{ localStorage.setItem("bk_undo", JSON.stringify(S)); }catch(e){}
+      S=migrate(o); touch(); applyLang(); applyTheme(); renderAll();
+      toast(T("Back to "+bkLabel(key),"برگشت به "+bkLabel(key)));
+    });
+}
+
 /* ────────── reminders ──────────
    A habit tracker that never speaks first is a diary. The slots already say
    when each habit happens, so there is nothing to ask the user: every slot
@@ -8907,6 +9020,7 @@ applyLang();
 applyTheme();
 installManifest();
 registerSW();
+bkWrite();            /* a copy of how things stood on opening, before any edit */
 notifInit();
 proRefresh();
 drawGround();
