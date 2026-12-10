@@ -7728,6 +7728,45 @@ function parseICS(text){
     return { name:e.summary, time:t, days:days, loc:e.loc||"", desc:e.desc||"" };
   }).filter(function(e){ return e.name; });
 }
+/* ────────── the phone's own calendar ──────────
+   Exporting a file out of one app to import it into another is a chore
+   nobody should be asked to do. On the phone this reads the calendar
+   directly; the events land in the same picker the file import uses, so
+   there is one way to choose and one way to add.                           */
+function agApi(){
+  try{ return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Agenda)||null; }
+  catch(e){ return null; }
+}
+function agImport(){
+  var api=agApi(); if(!api) return;
+  toast(T("Reading the calendar\u2026","دارم تقویم را می‌خوانم\u2026"));
+  api.read({days:14}).then(function(r){
+    var evs=(r&&r.events)||[], by={}, order=[];
+    /* the native side returns one row per weekday; the same thing at the same
+       time across several days is one habit with several days on it */
+    evs.forEach(function(e){
+      if(!e||!e.title||!e.time) return;
+      var k=e.title+"|"+e.time;
+      if(!by[k]){ by[k]={ name:e.title, time:e.time, days:[], loc:"", desc:"" }; order.push(k); }
+      if(by[k].days.indexOf(e.day)<0) by[k].days.push(e.day);
+    });
+    var out=order.map(function(k){
+      by[k].days.sort(function(a,b){ return a-b; });
+      return by[k];
+    });
+    if(!out.length){
+      toast(T("Nothing with a time in the next two weeks","در دو هفتهٔ آینده چیزی با ساعت پیدا نشد"));
+      return;
+    }
+    openIcsImport(out);
+  }).catch(function(e){
+    var m=String((e&&e.message)||e);
+    toast(m.indexOf("denied")>-1
+      ? T("Android did not allow reading the calendar","اندروید اجازهٔ خواندنِ تقویم نداد")
+      : T("The calendar could not be read","تقویم خوانده نشد"));
+  });
+}
+
 var icsPending=[];
 function openIcsImport(events){
   icsPending=events;
@@ -7778,6 +7817,11 @@ function renderSettings(){
     + "<h3>"+T("Calendar","تقویم")+"</h3></div>"
     + tip(1,'<p class="d">'+T("Export your habits as a standard <code>.ics</code> file, then open it on your phone or import it into Google Calendar &mdash; each habit arrives as a repeating event with a five-minute reminder. Going the other way, export a calendar as <code>.ics</code> and bring those events in as scheduled habits.",
         "عادت‌هایت را به صورت یک فایل استاندارد <code>.ics</code> خروجی بگیر، بعد روی گوشی بازش کن یا ببرش توی گوگل‌کلندر &mdash; هر عادت به شکلِ یک رویدادِ تکرارشونده با یادآورِ پنج‌دقیقه‌ای می‌نشیند. برعکسش هم هست: از تقویمت <code>.ics</code> بگیر و آن رویدادها را به عادتِ زمان‌بندی‌شده تبدیل کن.")+"</p>")
+    + (agApi() ? '<button class="btn primary wide" data-agimport="1" style="margin-bottom:11px">'+ic("calin")
+        + T("Read my phone&rsquo;s calendar","تقویمِ گوشی‌ام را بخوان")+"</button>"
+        + '<p class="stcount" style="margin:-4px 0 13px">'
+        + T("Looks two weeks ahead, shows what it finds, and adds only what you pick. Nothing is written back to your calendar.",
+            "دو هفته جلوتر را نگاه می‌کند، هرچه پیدا کرد نشان می‌دهد، و فقط آنچه را انتخاب کنی اضافه می‌کند. چیزی در تقویمت نوشته نمی‌شود.")+"</p>" : "")
     + '<div class="row"><button class="btn cool sm" data-icsout="1">'+ic("calout")+T("Export habits","خروجی عادت‌ها")+"</button>"
     + '<button class="btn ghost sm" data-icsin="1">'+ic("calin")+T("Import events","ورودِ رویدادها")+"</button></div>"
     + '<input type="file" id="icsFile" accept=".ics,text/calendar" style="display:none">'
@@ -7985,6 +8029,7 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-save")) return saveEditor(d.save);
   if(d.pro) return proBuy();
   if(d.remind) return remindersSet(d.remind==="1");
+  if(d.agimport) return agImport();
   if(d.bk) return bkRestore(d.bk);
   if(d.wgshow) return wgSet("show", d.wgshow);
   if(d.wgtick) return wgSet("tick", d.wgtick==="1");

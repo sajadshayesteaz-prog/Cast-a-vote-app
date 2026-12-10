@@ -1,0 +1,8 @@
+{
+  "name": "capacitor-agenda",
+  "version": "1.0.0",
+  "description": "Reads the phone's calendar so a schedule can be turned into habits.",
+  "license": "MIT",
+  "private": true,
+  "capacitor": { "android": { "src": "android" } }
+}

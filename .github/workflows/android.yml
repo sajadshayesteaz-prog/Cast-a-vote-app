@@ -15,6 +15,7 @@ on:
       - tools/**
       - capacitor-poolakey/**
       - capacitor-widget/**
+      - capacitor-agenda/**
       - package.json
       - .github/workflows/android.yml
 

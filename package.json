@@ -11,6 +11,7 @@
   "dependencies": {
     "@capacitor/filesystem": "^7.0.0",
     "@capacitor/local-notifications": "^7.0.0",
+    "capacitor-agenda": "file:./capacitor-agenda",
     "capacitor-poolakey": "file:./capacitor-poolakey",
     "capacitor-widget": "file:./capacitor-widget"
   }
