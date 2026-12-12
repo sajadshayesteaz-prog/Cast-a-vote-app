@@ -1,28 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/w_bg"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="12dp">
+    android:layout_height="match_parent">
 
-    <TextView android:id="@+id/w_count"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/w_turq"
-        android:textSize="26sp"
-        android:includeFontPadding="false"
-        android:text="0/0" />
+    <!-- everything decorative is painted onto these two; the code draws the
+         gradient, the shamseh field and the arc, which no stock drawable can -->
+    <ImageView android:id="@+id/w_card"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:contentDescription="@null" />
 
-    <TextView android:id="@+id/w_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="@color/w_dim"
-        android:textSize="11sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="" />
-</LinearLayout>
+    <FrameLayout
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:padding="10dp">
+
+        <ImageView android:id="@+id/w_ring"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_gravity="center" android:scaleType="fitCenter"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:orientation="vertical"
+            android:gravity="center">
+            <TextView android:id="@+id/w_count"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="26sp" android:includeFontPadding="false"
+                android:fontFamily="sans-serif-light" android:text="" />
+            <TextView android:id="@+id/w_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textSize="9.5sp"
+                android:letterSpacing="0.08" android:maxLines="1" android:ellipsize="end"
+                android:text="" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

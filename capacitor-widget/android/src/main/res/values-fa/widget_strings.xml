@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_count_name">یک رأی بینداز · حلقهٔ امروز</string>
+    <string name="w_count_desc">امروز تا کجا پیش رفته، در یک نگاه.</string>
+    <string name="w_list_name">یک رأی بینداز · عادت‌های امروز</string>
+    <string name="w_list_desc">عادت‌های امروز، با مُهری برای هرکدام.</string>
+</resources>

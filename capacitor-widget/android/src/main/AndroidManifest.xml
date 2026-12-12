@@ -3,6 +3,7 @@
     <application>
         <receiver
             android:name="ir.shayesteh.widget.CountWidget"
+            android:label="@string/w_count_name"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -14,6 +15,7 @@
 
         <receiver
             android:name="ir.shayesteh.widget.ListWidget"
+            android:label="@string/w_list_name"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

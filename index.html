@@ -8791,7 +8791,43 @@ function wgRows(){
   var d=today(), cfg=wgCfg();
   var list = cfg.show==="all" ? activeHabits() : todaysHabits();
   return list.filter(function(x){ return cfg.hide.indexOf(x.id)<0; })
-    .map(function(x){ return { id:x.id, name:x.name, done: !!GOOD[statusOf(x.id,d)] }; });
+    .map(function(x){
+      var c=habCol(x);
+      return { id:x.id, name:x.name, done: !!GOOD[statusOf(x.id,d)],
+               /* the light end of the pair: the widget sits on a dark card */
+               color: c[1]||c[0], hint: wgHint(x,d) };
+    });
+}
+
+/* The time a habit is due today, if it has one. A row with an hour on it
+   tells you what is coming; a row without is just a name. */
+function wgHint(x,d){
+  try{
+    var w=new Date(d+"T00:00:00").getDay(), i, s;
+    for(i=0;i<(x.slots||[]).length;i++){
+      s=x.slots[i];
+      if(s && s.time && (!s.days || s.days.indexOf(w)>-1)) return N(s.time);
+    }
+  }catch(e){}
+  return "";
+}
+
+/* The widget is painted, not themed: it is handed the colours the app is
+   actually wearing so it can never drift from whatever palette, skin and
+   light-or-dark the user has chosen. */
+function wgPalette(){
+  var out={}, cs;
+  try{ cs=getComputedStyle(document.documentElement); }catch(e){ return out; }
+  var want={ surface:"--surface", surface2:"--surface-2", line:"--line",
+             ink:"--ink", muted:"--muted", accent:"--green",
+             accent2:"--green-bright", pattern:"--m2" };
+  for(var k in want){
+    try{
+      var v=(cs.getPropertyValue(want[k])||"").trim();
+      if(/^#[0-9a-fA-F]{3,8}$/.test(v)) out[k]=v;
+    }catch(e){}
+  }
+  return out;
 }
 function wgSync(){
   var api=wgApi(); if(!api) return;
@@ -8805,8 +8841,14 @@ function wgSync(){
       label: T("cast today","رأی امروز"),
       empty: T("Nothing scheduled","چیزی در برنامه نیست"),
       tick: cfg.tick,
+      tally: cfg.tally,
       total: cfg.tally ? rows.length : 0,
       done: cfg.tally ? done : 0,
+      colors: wgPalette(),
+      rtl: isFa(),
+      /* so the widget can count for itself after a tap made with the app shut,
+         and still count in the digits the rest of the app uses */
+      digits: isFa() ? "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9" : "0123456789",
       rows: rows
     });
   }catch(e){ return; }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_count_name">Cast a Vote \u00b7 today\u0027s ring</string>
+    <string name="w_count_desc">How much of today is done, at a glance.</string>
+    <string name="w_list_name">Cast a Vote \u00b7 today\u0027s habits</string>
+    <string name="w_list_desc">Today\u0027s habits, with a stamp to press for each.</string>
+</resources>
